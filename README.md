@@ -5,7 +5,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgx-brightpurple)](https://github.com/jackc/pgx)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Remainwith is a real-time social platform built with Go and Pion WebRTC, designed for emotional support, personal reflection, and meaningful connections. Users journal thoughts, select interests for matching, chat in groups ("campfire"), and connect via 1:1 video calls with SFU (Selective Forwarding Unit) architecture.
+Remainwith is a high-performance, real-time social platform built with Go and Pion WebRTC. It is designed for emotional support, personal reflection, and meaningful connections. Beyond standard social features, it implements a custom **Selective Forwarding Unit (SFU)** with advanced congestion control and jitter management to ensure high-quality media delivery in varying network conditions.
 
 ![Logo](assets/Remainwith_logo.png)
 
@@ -15,7 +15,7 @@ Remainwith is a real-time social platform built with Go and Pion WebRTC, designe
 - **Personal Journal**: Create/update/delete private entries (title + description).
 - **Interests &amp; Matching**: Onboarding interest selection (emotions, goals, life situations, reflection, time states). Suggested users based on overlaps.
 - **Real-time Chat**: WebSocket-powered "campfire" group chat.
-- **Video Calls**: Create/join rooms, participant lists, SFU for multi-party, signaling WS.
+- **Advanced Video SFU**: Multi-party video calls powered by a custom SFU featuring Google Congestion Control (GCC) and adaptive buffering.
 - **Dashboard &amp; Settings**: Profile, privacy (public/private/contacts), email notifications.
 - **Responsive UI**: HTML templates with static assets.
 
@@ -85,7 +85,9 @@ Remainwith/
 │   ├── handler/         # Auth, pages, API
 │   ├── ws/              # Chat hub
 │   ├── chat/            # Campfire
-│   ├── sfu/             # Video SFU (LiveKit-inspired)
+│   ├── sfu/             # Core SFU Logic
+│   │   ├── congestion/  # GCC, RTT/Loss estimation, and Rate Controllers
+│   │   └── jitter/      # Adaptive jitter buffering for RTP streams
 │   ├── signaling/       # WS signaling
 │   └── models/          # DB structs
 ├── frontend/            # .tmpl, HTML, static/
@@ -127,4 +129,3 @@ MIT - See [LICENSE](quic/LICENSE) (or add one).
 - [LiveKit](https://livekit.io) protocol inspiration.
 
 **Stay connected, reflect deeply. 🧠✨**
-
