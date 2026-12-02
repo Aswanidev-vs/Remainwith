@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "remainwith-worker-poc",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["streams_enable_constructors"],
+  "build": {
+    "command": "npm run build"
+  },
+  "vars": {
+    "APP_ENV": "development"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "remainwith-poc",
+      "database_id": "<set-after-create>"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "remainwith-poc"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "COUNTER",
+        "class_name": "Counter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Counter"]
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

@@ -23,6 +23,8 @@ tmp/
 *.test
 *.out
 *.wasm
+workers/build/
+
 
 # Wrangler / Cloudflare
 .wrangler/
@@ -34,3 +36,6 @@ tmp/
 
 # Coverage
 coverage/
+
+# Dev vars
+!.dev.vars.example

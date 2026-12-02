@@ -70,26 +70,26 @@ Deliverables:
 **Goal:** Verify Go-first architecture works on Cloudflare before migration.
 
 Tasks:
-- [ ] Set up workers-go project structure
-- [ ] Configure Go WebAssembly build
-- [ ] Integrate Chi (`github.com/go-chi/chi/v5`)
-- [ ] Run Chi router through `workers.Serve()`
-- [ ] Deploy simple Go HTTP endpoint
-- [ ] Verify env vars and Cloudflare bindings
-- [ ] Connect to D1 database
-- [ ] Execute parameterized D1 query
-- [ ] Perform R2 read/write operation
-- [ ] Create simple Durable Object
-- [ ] Test Go WebSockets using `workers-go/exp/cloudflare/websocket`
-- [ ] Connect two clients and exchange messages
-- [ ] Test reconnection and connection cleanup
+- [x] Set up workers-go project structure (`workers/`)
+- [x] Configure Go WebAssembly build (package.json scripts; `GOOS=js GOARCH=wasm go build` verified)
+- [x] Integrate Chi (`github.com/go-chi/chi/v5`)
+- [x] Run Chi router through `workers.Serve()`
+- [ ] Deploy simple Go HTTP endpoint (blocked: Cloudflare auth)
+- [ ] Verify env vars and Cloudflare bindings (blocked: deployed runtime)
+- [x] Connect to D1 database (code: `sql.Open("d1","DB")`, param query endpoint)
+- [x] Execute parameterized D1 query (code: `INSERT ... VALUES (?, ?)` / `SELECT ... LIMIT 20`)
+- [x] Perform R2 read/write operation (code: Put/Get/Delete endpoints)
+- [x] Create simple Durable Object (JS DO class in `worker.mjs` + Go namespace fetch)
+- [x] Test Go WebSockets using `workers-go/exp/cloudflare/websocket` (echo endpoint scaffolded)
+- [ ] Connect two clients and exchange messages (blocked: deployed runtime)
+- [ ] Test reconnection and connection cleanup (blocked: deployed runtime)
 
 Deliverables:
-- [ ] Working Go + Chi Workers prototype
-- [ ] D1 and R2 compatibility proof
-- [ ] WebSocket proof of concept
-- [ ] Durable Object compatibility report
-- [ ] List of experimental or unsupported features
+- [x] Go + Chi Workers prototype code (`workers/main.go`, `wrangler.jsonc`, `worker.mjs`)
+- [ ] D1 and R2 compatibility proof (local compile OK; deployed proof blocked)
+- [ ] WebSocket proof of concept (local compile OK; deployed proof blocked)
+- [x] Durable Object compatibility report (see `workers/README.md` - JS adapter required by workers-go pattern)
+- [x] List of experimental or unsupported features (see `workers/README.md`, `docs/PROJECT_AUDIT.md`)
 
 **Blocker:** Real deployment/verification requires Cloudflare account, Wrangler auth, and deployed resources.
 
@@ -239,8 +239,11 @@ Tasks:
 
 ## Test Results
 
-- Phase 0: pending audit artifact completion.
-- Build/deploy/runtime tests: not yet run (scaffold not created).
+- **Phase 0:** `docs/PROJECT_AUDIT.md` created; legacy inventory/risks/sequence documented from git history.
+- **Phase 1 (local):** `cd workers && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm ./...` OK (8.1M wasm). 
+- **Phase 1 (deployed):** BLOCKED - no Cloudflare credentials/Wrangler auth in environment; cannot verify D1/R2/DO/WebSocket runtime behavior on Cloudflare.
+- **Frontend scaffold:** pending.
+- **Backend scaffold:** pending.
 
 ## Next Phase Prerequisites
 

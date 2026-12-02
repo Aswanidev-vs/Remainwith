@@ -1,0 +1,3 @@
+# Local Wrangler dev vars (copy to .dev.vars, do not commit secrets)
+APP_ENV=development
+JWT_SECRET=replace-me
