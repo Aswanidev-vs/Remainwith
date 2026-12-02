@@ -1,0 +1,36 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #fffdf9;
+  --text: #1f1d1a;
+  --muted: #6b665f;
+  --border: #ddd7ce;
+  --accent: #2f5e4e;
+  --accent-contrast: #ffffff;
+  --danger: #b54a3c;
+  --radius: 10px;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.btn:hover { filter: brightness(0.98); }
+.btn-primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+input, textarea, select { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.25rem; }
+.muted { color: var(--muted); }
+.page { padding: 2rem 0; }
+nav.app-nav { border-bottom: 1px solid var(--border); background: var(--surface); }
+nav.app-nav .inner { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 0; gap: 1rem; }
+.brand { font-weight: 700; color: var(--text); font-size: 1.1rem; }
+.grid { display: grid; gap: 1rem; }
+@media (min-width: 768px) { .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); } }

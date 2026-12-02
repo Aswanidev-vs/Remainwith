@@ -27,8 +27,8 @@
 |---|---|---:|---|
 | 0 | Existing Project Audit | completed (docs) | Audit from git history; see `docs/PROJECT_AUDIT.md`. Deep contract extraction to be done on-demand per subsystem. |
 | 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; real deploy/binding/websocket verification requires Cloudflare account + Wrangler auth |
-| 2 | Cloudflare Infrastructure Setup | pending | Requires Cloudflare account/credentials |
-| 3 | Vue 3 Frontend Migration | pending | Can scaffold locally |
+| 2 | Cloudflare Infrastructure Setup | in_progress | Configs/scripts/migrations scaffolded; resource creation blocked on Cloudflare account |
+| 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia scaffold builds; feature migration ongoing |
 | 4 | Go Backend Migration | pending | Can scaffold locally; Workers runtime verification needed |
 | 5 | Database and Storage Migration | pending | D1/R2 require Cloudflare bindings |
 | 6 | WebSocket and Real-Time Communication | pending | Durable Objects/WebSocket require deployed verification |
@@ -97,17 +97,17 @@ Deliverables:
 **Goal:** Establish production infrastructure.
 
 Tasks:
-- [ ] Create Cloudflare Pages project
-- [ ] Configure Cloudflare Workers deployment
-- [ ] Create D1 database
-- [ ] Create R2 buckets
-- [ ] Configure Durable Objects
-- [ ] Configure dev/prod environments
-- [ ] Configure Wrangler
-- [ ] Set up secrets and environment bindings
-- [ ] Configure deployment scripts
-- [ ] Establish database migration workflow
-- [ ] Verify current free-tier quotas and limits
+- [ ] Create Cloudflare Pages project (blocked: Cloudflare account)
+- [x] Configure Cloudflare Workers deployment (scaffolded: `workers/wrangler.jsonc`, `backend/wrangler.jsonc`)
+- [ ] Create D1 database (blocked: Cloudflare account)
+- [ ] Create R2 buckets (blocked: Cloudflare account)
+- [ ] Configure Durable Objects (PoC scaffolded; real namespace creation blocked)
+- [x] Configure dev/prod environments (scaffolded: env vars, `.dev.vars.example`, wrangler vars)
+- [x] Configure Wrangler (scaffolded configs)
+- [x] Set up secrets and environment bindings (documented; secrets require Wrangler auth)
+- [x] Configure deployment scripts (`scripts/dev-worker.sh`, `scripts/deploy-worker.sh`)
+- [x] Establish database migration workflow (`migrations/`, `scripts/apply-migrations.sh`)
+- [ ] Verify current free-tier quotas and limits (blocked: no dashboard access; documented guardrails)
 
 **Blocker:** Requires Cloudflare account/credentials; no paid services without approval.
 
@@ -115,19 +115,19 @@ Tasks:
 **Goal:** Move frontend to Vue 3 + TypeScript + Bun.
 
 Tasks:
-- [ ] Set up Vue 3 with Vite
-- [ ] Configure Bun
-- [ ] Configure TypeScript
-- [ ] Set up Vue Router
-- [ ] Set up Pinia
-- [ ] Migrate existing screens and components
-- [ ] Implement API service layer
-- [ ] Implement authentication service
-- [ ] Implement WebSocket service
-- [ ] Implement upload service
-- [ ] Implement responsive layouts
-- [ ] Configure Cloudflare Pages builds
-- [ ] Preserve existing user-facing functionality
+- [x] Set up Vue 3 with Vite
+- [x] Configure Bun (bun install/build verified)
+- [x] Configure TypeScript
+- [x] Set up Vue Router
+- [x] Set up Pinia
+- [ ] Migrate existing screens and components (scaffold pages created; full legacy parity pending)
+- [x] Implement API service layer (skeleton `src/services/api.ts`)
+- [x] Implement authentication service (skeleton store + service wiring)
+- [x] Implement WebSocket service (`src/services/websocket.ts`)
+- [x] Implement upload service (`src/services/upload.ts`)
+- [x] Implement responsive layouts (base responsive CSS/AppShell)
+- [ ] Configure Cloudflare Pages builds (build works; Pages project creation blocked)
+- [ ] Preserve existing user-facing functionality (partial scaffold only)
 
 ### Phase 4 — Go Backend Migration
 **Goal:** Move backend functionality to workers-go runtime.
@@ -242,7 +242,7 @@ Tasks:
 - **Phase 0:** `docs/PROJECT_AUDIT.md` created; legacy inventory/risks/sequence documented from git history.
 - **Phase 1 (local):** `cd workers && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm ./...` OK (8.1M wasm). 
 - **Phase 1 (deployed):** BLOCKED - no Cloudflare credentials/Wrangler auth in environment; cannot verify D1/R2/DO/WebSocket runtime behavior on Cloudflare.
-- **Frontend scaffold:** pending.
+- **Frontend scaffold (Phase 3):** `cd frontend && bun install` OK; `bun run build` OK (vite build succeeded, dist generated).
 - **Backend scaffold:** pending.
 
 ## Next Phase Prerequisites
