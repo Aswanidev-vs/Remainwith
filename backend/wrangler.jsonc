@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "remainwith-backend",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["streams_enable_constructors"],
+  "build": {
+    "command": "npm run build"
+  },
+  "vars": {
+    "APP_ENV": "development"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "remainwith-dev",
+      "database_id": "<set-after-create>",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "remainwith-dev"
+    }
+  ],
+  "observability": { "enabled": true }
+}

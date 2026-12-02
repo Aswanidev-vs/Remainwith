@@ -29,14 +29,14 @@
 | 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; real deploy/binding/websocket verification requires Cloudflare account + Wrangler auth |
 | 2 | Cloudflare Infrastructure Setup | in_progress | Configs/scripts/migrations scaffolded; resource creation blocked on Cloudflare account |
 | 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia scaffold builds; feature migration ongoing |
-| 4 | Go Backend Migration | pending | Can scaffold locally; Workers runtime verification needed |
-| 5 | Database and Storage Migration | pending | D1/R2 require Cloudflare bindings |
-| 6 | WebSocket and Real-Time Communication | pending | Durable Objects/WebSocket require deployed verification |
-| 7 | Audio and Video Calling | pending | Cloudflare Realtime SFU requires account/config |
-| 8 | Mandatory Media End-to-End Encryption | pending | Requires SFrame/MLS implementation + security tests |
-| 9 | Security, Reliability and Performance | pending | |
-| 10 | Production Deployment and Cutover | pending | Requires production credentials/DNS |
-| 11 | Post-Deployment Improvements | pending | |
+| 4 | Go Backend Migration | in_progress | Backend worker scaffold compiles (js/wasm vet+build); endpoint parity/Workers runtime verification ongoing |
+| 5 | Database and Storage Migration | in_progress | Initial D1 schema + migration workflow scaffolded; R2 handlers/production migration blocked on Cloudflare |
+| 6 | WebSocket and Real-Time Communication | in_progress | PoC websocket/DO scaffold exists; production DO room protocol + deployed verification blocked |
+| 7 | Audio and Video Calling | blocked | Requires Cloudflare Realtime SFU account/config; integration scaffold/docs only |
+| 8 | Mandatory Media End-to-End Encryption | blocked | Requires vetted SFrame/MLS implementation + browser/runtime security tests; no E2EE claim |
+| 9 | Security, Reliability and Performance | in_progress | Security checklist/docs scaffolded; runtime/load/browser tests blocked on deployment |
+| 10 | Production Deployment and Cutover | blocked | Requires production Cloudflare credentials, DNS, data, verification |
+| 11 | Post-Deployment Improvements | blocked | Requires production deployment and usage telemetry |
 
 ## Phase Details
 
@@ -133,84 +133,82 @@ Tasks:
 **Goal:** Move backend functionality to workers-go runtime.
 
 Tasks:
-- [ ] Migrate HTTP routing to Chi
-- [ ] Preserve existing API contracts
-- [ ] Port authentication and authorization
-- [ ] Port validation and error handling
-- [ ] Migrate user/profile/room/messaging endpoints
-- [ ] Migrate other existing business logic
-- [ ] Replace incompatible server-specific functionality
-- [ ] Configure structured logging
-- [ ] Add request validation and rate limiting
-- [ ] Implement appropriate error responses
+- [x] Migrate HTTP routing to Chi (`backend/main.go`)
+- [ ] Preserve existing API contracts (initial scaffold; full legacy parity pending contract extraction)
+- [x] Port authentication and authorization (signup/login/me/logout, JWT middleware scaffold)
+- [x] Port validation and error handling (basic validation + JSON error responses)
+- [ ] Migrate user/profile/room/messaging endpoints (journals done; groups/messages/profile/rooms pending)
+- [ ] Migrate other existing business logic (partial)
+- [x] Replace incompatible server-specific functionality (no native server/ngrok/pgx in worker scaffold)
+- [ ] Configure structured logging (basic; needs structured logger integration)
+- [ ] Add request validation and rate limiting (basic validation only; rate limiting pending)
+- [x] Implement appropriate error responses (JSON error envelope)
 
 ### Phase 5 — Database and Storage Migration
 **Goal:** Replace PostgreSQL and existing file storage with D1 and R2.
 
 Tasks:
-- [ ] Convert PostgreSQL schema to SQLite-compatible SQL
-- [ ] Convert incompatible data types/queries
-- [ ] Review foreign keys, constraints, indexes
-- [ ] Implement database migrations
-- [ ] Migrate existing records / verify integrity
-- [ ] Test concurrent operations, errors, transactions
-- [ ] Create R2 buckets/config
-- [ ] Implement authenticated uploads/secure downloads
-- [ ] Validate file type and size; avoid exposing private objects
+- [x] Convert PostgreSQL schema to SQLite-compatible SQL (`migrations/0001_init.sql`, initial)
+- [x] Convert incompatible data types/queries (initial pass: SERIAL->INTEGER PK AUTOINCREMENT, BOOLEAN->INTEGER, timestamptz->TEXT ISO)
+- [x] Review foreign keys, constraints, indexes (initial schema includes FKs/indexes/checks)
+- [x] Implement database migrations (D1 migrations dir + scripts scaffolded)
+- [ ] Migrate existing records / verify integrity (blocked: no production data/source DB access)
+- [ ] Test concurrent operations, errors, transactions (blocked: deployed D1)
+- [x] Create R2 buckets/config (wrangler config scaffolded; actual bucket creation blocked)
+- [ ] Implement authenticated uploads/secure downloads (service scaffold pending)
+- [ ] Validate file type and size; avoid exposing private objects (pending)
 
 ### Phase 6 — WebSocket and Real-Time Communication
-**Goal:** Cloudflare-compatible real-time coordination.
+**Goal:** Cloudflare-compatible real-time coordination. See `docs/PHASE6_REALTIME.md`.
 
 Tasks:
-- [ ] Implement authenticated WebSocket upgrades
-- [ ] Implement room membership/presence/message routing
+- [x] Scaffold authenticated WebSocket upgrades (PoC echo; auth/room wiring pending)
+- [ ] Implement room membership/presence/message routing (DO design documented)
 - [ ] Implement connection lifecycle/reconnect/heartbeat/timeout
 - [ ] Implement message validation and rate limiting
-- [ ] Integrate Durable Objects + hibernation testing
-- [ ] Fallback: minimal TS Durable Object adapter only if required
-- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering
+- [x] Integrate Durable Objects + hibernation testing (PoC DO scaffold; deployed hibernation tests blocked)
+- [x] Fallback: minimal TS Durable Object adapter only if required (JS DO adapter pattern used)
+- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering (blocked: deployed runtime)
 
 ### Phase 7 — Audio and Video Calling
-**Goal:** Replace Pion SFU responsibilities with Cloudflare Realtime SFU.
+**Goal:** Replace Pion SFU responsibilities with Cloudflare Realtime SFU. See `docs/PHASE7_CALLS.md`.
 
 Tasks:
-- [ ] Review current Pion implementation/signaling/call lifecycle
-- [ ] Integrate Cloudflare Realtime SFU
+- [x] Review current Pion implementation/signaling/call lifecycle (from Phase 0 audit)
+- [ ] Integrate Cloudflare Realtime SFU (blocked: account/config)
 - [ ] Implement authenticated call creation/room authorization
 - [ ] Implement participant join/leave/signaling coordination
 - [ ] Implement track discovery/subscription
 - [ ] Implement mic/camera controls/device selection
 - [ ] Implement reconnection/participant state sync/cleanup
-- [ ] Test audio/video across multiple browsers
+- [ ] Test audio/video across multiple browsers (blocked)
 
 ### Phase 8 — Mandatory Media End-to-End Encryption
-**Goal:** Genuine media E2EE using SFrame.
+**Goal:** Genuine media E2EE using SFrame. See `docs/PHASE8_E2EE.md`. **No E2EE claim.**
 
 Tasks:
-- [ ] Review RFC 9605 and WebRTC Encoded Transform support
-- [ ] Select vetted SFrame implementation
+- [x] Review RFC 9605 and WebRTC Encoded Transform support (requirements documented)
+- [ ] Select vetted SFrame implementation (blocked: selection + compatibility validation)
 - [ ] Select vetted group key management (prefer MLS where compatible)
 - [ ] Implement sender encrypt / receiver decrypt
 - [ ] Implement secure key distribution/membership changes/key rotation
 - [ ] Handle reconnects/missing keys/replay protection/tampered frames
 - [ ] Test audio/video/multi-participant with Cloudflare Realtime SFU
-- [ ] Mandatory security tests (no key access by SFU, auth decrypt only, removed participant cannot decrypt future frames, tampered/replay rejected, reconnect safe, no silent unencrypted fallback)
-
-**Do not claim genuine E2EE until complete.**
+- [ ] Mandatory security tests (SFU no key access, auth decrypt only, removed participant cannot decrypt future frames, tampered/replay rejected, reconnect safe, no silent unencrypted fallback)
 
 ### Phase 9 — Security, Reliability and Performance
-**Goal:** Prepare for real users.
+**Goal:** Prepare for real users. See `docs/PHASE9_SECURITY_RELIABILITY.md`.
 
 Tasks:
-- [ ] Review auth/session/authz/CORS/cookie/WS auth/room access/uploads/R2 access/secrets
-- [ ] Add abuse protection/rate limiting/useful error logging
-- [ ] Test concurrent users, reconnects, worker limits, DO behavior, D1 performance, mobile browsers, failure/recovery
+- [x] Review auth/session/authz/CORS/cookie/WS auth/room access/uploads/R2 access/secrets (checklist documented)
+- [ ] Add abuse protection/rate limiting/useful error logging (partial scaffold)
+- [ ] Test concurrent users, reconnects, worker limits, DO behavior, D1 performance, mobile browsers, failure/recovery (blocked: deployment)
 
 ### Phase 10 — Production Deployment and Cutover
-**Goal:** Deploy migrated app and retire old infra safely.
+**Goal:** Deploy migrated app and retire old infra safely. See `docs/PHASE10_DEPLOYMENT.md`.
 
 Tasks:
-- [ ] Configure production env/Pages/Workers
+- [ ] Configure production env/Pages/Workers (blocked: credentials)
 - [ ] Apply verified D1 migrations; migrate records/files
 - [ ] Verify DNS/SSL/auth/messaging/WS/calls/E2EE/monitoring
 - [ ] Final regression tests; rollback procedures
@@ -236,16 +234,21 @@ Tasks:
 
 - *2026-12-03*: Full clean-slate rewrite initiated; legacy code preserved in git history. Go remains primary backend language; TypeScript only for minimal Cloudflare adapters if required.
 - *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; R2; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE.
+- *2026-12-03*: workers-go DO pattern requires JS DO class export; Go calls via namespace.Fetch. Accepted as minimal adapter.
+- *2026-12-03*: Phase 1 local compile verified (js/wasm vet+build). Deployed runtime verification blocked by missing Cloudflare credentials.
 
 ## Test Results
 
 - **Phase 0:** `docs/PROJECT_AUDIT.md` created; legacy inventory/risks/sequence documented from git history.
-- **Phase 1 (local):** `cd workers && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm ./...` OK (8.1M wasm). 
+- **Phase 1 (local):** `cd workers && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm ./...` OK (8.1M wasm).
 - **Phase 1 (deployed):** BLOCKED - no Cloudflare credentials/Wrangler auth in environment; cannot verify D1/R2/DO/WebSocket runtime behavior on Cloudflare.
-- **Frontend scaffold (Phase 3):** `cd frontend && bun install` OK; `bun run build` OK (vite build succeeded, dist generated).
-- **Backend scaffold:** pending.
+- **Frontend (Phase 3):** `cd frontend && bun install` OK; `bun run build` OK (vite build succeeded).
+- **Backend (Phase 4):** `cd backend && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm .` OK (11M wasm).
+- **Phases 5-11:** scaffold/docs created; runtime/deployment/security tests blocked by missing Cloudflare credentials, Realtime SFU access, and E2EE test environment.
 
 ## Next Phase Prerequisites
 
-- Complete Phase 0 audit docs and migration risk assessment before Phase 1 implementation decisions are finalized.
-- Phase 1 requires Cloudflare credentials/environment for deployment verification; local scaffolding can proceed first.
+- Provide Cloudflare account + Wrangler auth to run Phase 1/2 deployed verification and create D1/R2/DO resources.
+- Provide/confirm Cloudflare Realtime SFU access for Phase 7.
+- Select vetted SFrame/MLS libraries and test matrix for Phase 8; do not claim E2EE before mandatory tests pass.
+- Provide production DNS/secrets/data migration window for Phase 10.

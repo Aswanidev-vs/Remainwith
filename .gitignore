@@ -24,6 +24,7 @@ tmp/
 *.out
 *.wasm
 workers/build/
+backend/build/
 
 
 # Wrangler / Cloudflare

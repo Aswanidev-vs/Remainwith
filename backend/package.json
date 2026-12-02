@@ -1,0 +1,15 @@
+{
+  "name": "remainwith-backend-worker",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "go run github.com/syumai/workers-go/cmd/workers-assets-gen && tinygo build -o ./build/app.wasm -target wasm -no-debug .",
+    "build:go": "go run github.com/syumai/workers-go/cmd/workers-assets-gen && GOOS=js GOARCH=wasm go build -o ./build/app.wasm .",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "GOOS=js GOARCH=wasm go vet ./..."
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
