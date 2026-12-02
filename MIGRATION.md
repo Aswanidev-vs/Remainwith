@@ -240,11 +240,14 @@ Tasks:
 ## Test Results
 
 - **Phase 0:** `docs/PROJECT_AUDIT.md` created; legacy inventory/risks/sequence documented from git history.
-- **Phase 1 (local):** `cd workers && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm ./...` OK (8.1M wasm).
-- **Phase 1 (deployed):** BLOCKED - no Cloudflare credentials/Wrangler auth in environment; cannot verify D1/R2/DO/WebSocket runtime behavior on Cloudflare.
-- **Frontend (Phase 3):** `cd frontend && bun install` OK; `bun run build` OK (vite build succeeded).
-- **Backend (Phase 4):** `cd backend && go mod tidy` OK; `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm .` OK (11M wasm).
-- **Phases 5-11:** scaffold/docs created; runtime/deployment/security tests blocked by missing Cloudflare credentials, Realtime SFU access, and E2EE test environment.
+- **Phase 1 (local):** `workers` `GOOS=js GOARCH=wasm go vet ./...` OK; wasm build previously OK (8.1M).
+- **Phase 1 (deployed):** BLOCKED - no Cloudflare credentials/Wrangler auth; cannot verify D1/R2/DO/WebSocket runtime on Cloudflare.
+- **Frontend (Phase 3):** `bun run build` OK (vite build succeeded).
+- **Backend (Phase 4):** `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm .` OK (11M); `go test ./internal/ratelimit/...` OK.
+- **Phase 6 (local scaffold):** RoomDO protocol scaffold added (auth token presence check, message validation, per-user rate limit, presence broadcast, /state). Deployed DO/WebSocket/hibernation tests BLOCKED.
+- **Phase 7:** SFU client/server interface stubs added (`frontend/src/services/realtime-sfu.ts`, `backend/internal/handlers/calls.go`); real Cloudflare Realtime SFU integration BLOCKED.
+- **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
+- **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
 
 ## Next Phase Prerequisites
 

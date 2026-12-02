@@ -9,6 +9,7 @@ import (
 
 	"github.com/remainwith/backend/internal/handlers"
 	appmw "github.com/remainwith/backend/internal/middleware"
+	rlmw "github.com/remainwith/backend/internal/ratelimit"
 )
 
 func cors(next http.Handler) http.Handler {
@@ -35,6 +36,14 @@ func main() {
 	r.Use(chimw.Recoverer)
 	r.Use(chimw.RealIP)
 
+	// Basic per-isolate rate limit (production: DO/KV-backed).
+	limiter := rlmw.NewRateLimiter(5, 20) // 5 req/s, burst 20
+	r.Use(limiter.Middleware(func(req *http.Request) string {
+		ip := req.Header.Get("CF-Connecting-IP")
+		if ip == "" { ip = req.RemoteAddr }
+		return ip
+	}))
+
 	r.Get("/api/health", handlers.Health)
 
 	r.Route("/api/auth", func(r chi.Router) {
@@ -52,10 +61,21 @@ func main() {
 		r.Delete("/{id}", handlers.DeleteJournal)
 	})
 
-	// Phase 4/5/6 placeholders - implemented incrementally, contracts preserved.
-	r.Get("/api/groups", func(w http.ResponseWriter, r *http.Request) {
-		handlers.JSON(w, 200, map[string]any{"groups": []any{}, "status": "scaffold"})
+	r.Route("/api/groups", func(r chi.Router) {
+		r.Use(appmw.RequireAuth)
+		r.Get("/", handlers.MyGroups)
+		r.Post("/", handlers.CreateGroup)
+		r.Post("/join", handlers.JoinByCode)
+		r.Get("/{id}/messages", handlers.ListMessages)
+		r.Post("/{id}/messages", handlers.CreateMessage)
 	})
+
+	r.Route("/api/calls", func(r chi.Router) {
+		r.Use(appmw.RequireAuth)
+		r.Post("/create", handlers.CreateCall)
+		r.Post("/join", handlers.JoinCall)
+	})
+
 	r.Get("/api/ws", func(w http.ResponseWriter, r *http.Request) {
 		handlers.JSON(w, 501, map[string]any{"error": "websocket endpoint scaffolded; see Phase 6 DO adapter"})
 	})

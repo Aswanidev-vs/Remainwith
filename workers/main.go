@@ -211,6 +211,23 @@ func doHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, res.StatusCode, map[string]any{"action": action, "count": strings.TrimSpace(string(body))})
 }
 
+func roomStateHandler(w http.ResponseWriter, r *http.Request) {
+	ns, err := cloudflare.NewDurableObjectNamespace("ROOM_DO")
+	if err != nil { writeJSON(w, 500, apiError{Error: err.Error()}); return }
+	roomID := r.URL.Query().Get("roomId")
+	if roomID == "" { roomID = "default" }
+	obj, err := ns.Get(ns.IdFromName(roomID))
+	if err != nil { writeJSON(w, 500, apiError{Error: err.Error()}); return }
+	req, _ := http.NewRequestWithContext(r.Context(), http.MethodGet, "https://do/state?roomId="+roomID, nil)
+	res, err := obj.Fetch(req)
+	if err != nil { writeJSON(w, 500, apiError{Error: err.Error()}); return }
+	defer res.Body.Close()
+	b, _ := io.ReadAll(res.Body)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(res.StatusCode)
+	_, _ = w.Write(b)
+}
+
 func wsEchoHandler(w http.ResponseWriter, r *http.Request) {
 	conn, err := websocket.Upgrade(w, r)
 	if err != nil {
@@ -251,6 +268,7 @@ func main() {
 	r.HandleFunc("/api/poc/r2/*", r2Handler)
 	r.Get("/api/poc/do", doHandler)
 	r.Get("/api/poc/ws", wsEchoHandler)
+	r.Get("/api/poc/room/state", roomStateHandler)
 
 	// Simple index
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {

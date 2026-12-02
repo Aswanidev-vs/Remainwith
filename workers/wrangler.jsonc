@@ -28,6 +28,10 @@
       {
         "name": "COUNTER",
         "class_name": "Counter"
+      },
+      {
+        "name": "ROOM_DO",
+        "class_name": "RoomDO"
       }
     ]
   },
@@ -35,6 +39,10 @@
     {
       "tag": "v1",
       "new_sqlite_classes": ["Counter"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["RoomDO"]
     }
   ],
   "observability": {
