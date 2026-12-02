@@ -1,0 +1,248 @@
+# Remainwith Migration Tracker
+
+## Status
+
+- **Current phase:** Phase 1 — Cloudflare Compatibility Proof of Concept (scaffolding locally; deployment verification blocked on Cloudflare credentials)
+- **Strategy:** Incremental migration on Cloudflare-first architecture. Keep app working across phases. No unnecessary rewrite beyond clean-slate scaffold; preserve behavior/contracts where applicable.
+- **Rewrite note:** Repository was cleared for a full rewrite (`23ccd25`). Legacy implementation is preserved in git history (pre-wipe commit parent/history) for reference during audit.
+
+## Global Rules
+
+1. Never skip repository audit.
+2. Never assume experimental workers-go feature works without testing.
+3. Never rewrite entire application unnecessarily.
+4. Preserve existing functionality and API contracts where feasible; document deviations.
+5. Keep Go as primary backend language.
+6. Use TypeScript Cloudflare adapters only when necessary.
+7. Test each phase before proceeding.
+8. Maintain buildable code throughout migration.
+9. Document blockers and architectural decisions.
+10. Do not silently introduce paid infrastructure.
+11. Never silently disable security features.
+12. Never claim media E2EE before completing SFrame security tests.
+
+## Phase Completion Tracking
+
+| Phase | Name | Status | Notes |
+|---|---|---:|---|
+| 0 | Existing Project Audit | completed (docs) | Audit from git history; see `docs/PROJECT_AUDIT.md`. Deep contract extraction to be done on-demand per subsystem. |
+| 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; real deploy/binding/websocket verification requires Cloudflare account + Wrangler auth |
+| 2 | Cloudflare Infrastructure Setup | pending | Requires Cloudflare account/credentials |
+| 3 | Vue 3 Frontend Migration | pending | Can scaffold locally |
+| 4 | Go Backend Migration | pending | Can scaffold locally; Workers runtime verification needed |
+| 5 | Database and Storage Migration | pending | D1/R2 require Cloudflare bindings |
+| 6 | WebSocket and Real-Time Communication | pending | Durable Objects/WebSocket require deployed verification |
+| 7 | Audio and Video Calling | pending | Cloudflare Realtime SFU requires account/config |
+| 8 | Mandatory Media End-to-End Encryption | pending | Requires SFrame/MLS implementation + security tests |
+| 9 | Security, Reliability and Performance | pending | |
+| 10 | Production Deployment and Cutover | pending | Requires production credentials/DNS |
+| 11 | Post-Deployment Improvements | pending | |
+
+## Phase Details
+
+### Phase 0 — Existing Project Audit
+**Goal:** Understand the previous application before rebuilding.
+
+Tasks:
+- [x] Clear repository for rewrite (preserve git history)
+- [x] Inspect legacy repository from git history
+- [x] Review legacy Go backend and frontend (high-level)
+- [x] Inspect `go.mod` / dependency conflicts
+- [x] Review PostgreSQL schema, queries, relationships (initial)
+- [x] Identify auth/authz flows (initial)
+- [x] Inspect WebSocket implementation (initial)
+- [x] Review room management and presence logic (initial)
+- [x] Inspect Pion/WebRTC implementation (initial)
+- [x] Review file uploads and storage (initial)
+- [x] Identify background goroutines/timers/in-memory state
+- [x] Identify features dependent on conventional server capabilities
+- [x] Document API contracts and frontend/backend dependencies (initial; deep extraction on-demand)
+
+Deliverables:
+- [x] `docs/PROJECT_AUDIT.md`
+- [x] Existing architecture diagram (mermaid in audit doc)
+- [x] Feature inventory
+- [x] Dependency and compatibility report
+- [x] Migration risk assessment
+- [x] Proposed migration sequence
+
+### Phase 1 — Cloudflare Compatibility Proof of Concept
+**Goal:** Verify Go-first architecture works on Cloudflare before migration.
+
+Tasks:
+- [ ] Set up workers-go project structure
+- [ ] Configure Go WebAssembly build
+- [ ] Integrate Chi (`github.com/go-chi/chi/v5`)
+- [ ] Run Chi router through `workers.Serve()`
+- [ ] Deploy simple Go HTTP endpoint
+- [ ] Verify env vars and Cloudflare bindings
+- [ ] Connect to D1 database
+- [ ] Execute parameterized D1 query
+- [ ] Perform R2 read/write operation
+- [ ] Create simple Durable Object
+- [ ] Test Go WebSockets using `workers-go/exp/cloudflare/websocket`
+- [ ] Connect two clients and exchange messages
+- [ ] Test reconnection and connection cleanup
+
+Deliverables:
+- [ ] Working Go + Chi Workers prototype
+- [ ] D1 and R2 compatibility proof
+- [ ] WebSocket proof of concept
+- [ ] Durable Object compatibility report
+- [ ] List of experimental or unsupported features
+
+**Blocker:** Real deployment/verification requires Cloudflare account, Wrangler auth, and deployed resources.
+
+### Phase 2 — Cloudflare Infrastructure Setup
+**Goal:** Establish production infrastructure.
+
+Tasks:
+- [ ] Create Cloudflare Pages project
+- [ ] Configure Cloudflare Workers deployment
+- [ ] Create D1 database
+- [ ] Create R2 buckets
+- [ ] Configure Durable Objects
+- [ ] Configure dev/prod environments
+- [ ] Configure Wrangler
+- [ ] Set up secrets and environment bindings
+- [ ] Configure deployment scripts
+- [ ] Establish database migration workflow
+- [ ] Verify current free-tier quotas and limits
+
+**Blocker:** Requires Cloudflare account/credentials; no paid services without approval.
+
+### Phase 3 — Vue 3 Frontend Migration
+**Goal:** Move frontend to Vue 3 + TypeScript + Bun.
+
+Tasks:
+- [ ] Set up Vue 3 with Vite
+- [ ] Configure Bun
+- [ ] Configure TypeScript
+- [ ] Set up Vue Router
+- [ ] Set up Pinia
+- [ ] Migrate existing screens and components
+- [ ] Implement API service layer
+- [ ] Implement authentication service
+- [ ] Implement WebSocket service
+- [ ] Implement upload service
+- [ ] Implement responsive layouts
+- [ ] Configure Cloudflare Pages builds
+- [ ] Preserve existing user-facing functionality
+
+### Phase 4 — Go Backend Migration
+**Goal:** Move backend functionality to workers-go runtime.
+
+Tasks:
+- [ ] Migrate HTTP routing to Chi
+- [ ] Preserve existing API contracts
+- [ ] Port authentication and authorization
+- [ ] Port validation and error handling
+- [ ] Migrate user/profile/room/messaging endpoints
+- [ ] Migrate other existing business logic
+- [ ] Replace incompatible server-specific functionality
+- [ ] Configure structured logging
+- [ ] Add request validation and rate limiting
+- [ ] Implement appropriate error responses
+
+### Phase 5 — Database and Storage Migration
+**Goal:** Replace PostgreSQL and existing file storage with D1 and R2.
+
+Tasks:
+- [ ] Convert PostgreSQL schema to SQLite-compatible SQL
+- [ ] Convert incompatible data types/queries
+- [ ] Review foreign keys, constraints, indexes
+- [ ] Implement database migrations
+- [ ] Migrate existing records / verify integrity
+- [ ] Test concurrent operations, errors, transactions
+- [ ] Create R2 buckets/config
+- [ ] Implement authenticated uploads/secure downloads
+- [ ] Validate file type and size; avoid exposing private objects
+
+### Phase 6 — WebSocket and Real-Time Communication
+**Goal:** Cloudflare-compatible real-time coordination.
+
+Tasks:
+- [ ] Implement authenticated WebSocket upgrades
+- [ ] Implement room membership/presence/message routing
+- [ ] Implement connection lifecycle/reconnect/heartbeat/timeout
+- [ ] Implement message validation and rate limiting
+- [ ] Integrate Durable Objects + hibernation testing
+- [ ] Fallback: minimal TS Durable Object adapter only if required
+- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering
+
+### Phase 7 — Audio and Video Calling
+**Goal:** Replace Pion SFU responsibilities with Cloudflare Realtime SFU.
+
+Tasks:
+- [ ] Review current Pion implementation/signaling/call lifecycle
+- [ ] Integrate Cloudflare Realtime SFU
+- [ ] Implement authenticated call creation/room authorization
+- [ ] Implement participant join/leave/signaling coordination
+- [ ] Implement track discovery/subscription
+- [ ] Implement mic/camera controls/device selection
+- [ ] Implement reconnection/participant state sync/cleanup
+- [ ] Test audio/video across multiple browsers
+
+### Phase 8 — Mandatory Media End-to-End Encryption
+**Goal:** Genuine media E2EE using SFrame.
+
+Tasks:
+- [ ] Review RFC 9605 and WebRTC Encoded Transform support
+- [ ] Select vetted SFrame implementation
+- [ ] Select vetted group key management (prefer MLS where compatible)
+- [ ] Implement sender encrypt / receiver decrypt
+- [ ] Implement secure key distribution/membership changes/key rotation
+- [ ] Handle reconnects/missing keys/replay protection/tampered frames
+- [ ] Test audio/video/multi-participant with Cloudflare Realtime SFU
+- [ ] Mandatory security tests (no key access by SFU, auth decrypt only, removed participant cannot decrypt future frames, tampered/replay rejected, reconnect safe, no silent unencrypted fallback)
+
+**Do not claim genuine E2EE until complete.**
+
+### Phase 9 — Security, Reliability and Performance
+**Goal:** Prepare for real users.
+
+Tasks:
+- [ ] Review auth/session/authz/CORS/cookie/WS auth/room access/uploads/R2 access/secrets
+- [ ] Add abuse protection/rate limiting/useful error logging
+- [ ] Test concurrent users, reconnects, worker limits, DO behavior, D1 performance, mobile browsers, failure/recovery
+
+### Phase 10 — Production Deployment and Cutover
+**Goal:** Deploy migrated app and retire old infra safely.
+
+Tasks:
+- [ ] Configure production env/Pages/Workers
+- [ ] Apply verified D1 migrations; migrate records/files
+- [ ] Verify DNS/SSL/auth/messaging/WS/calls/E2EE/monitoring
+- [ ] Final regression tests; rollback procedures
+- [ ] Retire old backend/db only after verification
+
+### Phase 11 — Post-Deployment Improvements
+**Goal:** Improve based on actual usage.
+
+Tasks:
+- [ ] Optimize D1 queries/DO wakeups/reconnect/call quality/bandwidth/frontend/mobile/errors
+- [ ] Monitor Cloudflare free-tier consumption
+- [ ] Review security and dependency updates
+
+## Known Blockers / External Dependencies
+
+- **Cloudflare account + Wrangler auth** required for real deploy/binding verification (Phases 1,2,5,6,7,10).
+- **Cloudflare Realtime SFU access/config** required for Phase 7.
+- **SFrame/MLS vetted implementation choice** and browser/runtime compatibility validation required for Phase 8.
+- **Production DNS/secrets/data** required for Phase 10.
+- **No paid services** will be added without explicit approval.
+
+## Architectural Decisions
+
+- *2026-12-03*: Full clean-slate rewrite initiated; legacy code preserved in git history. Go remains primary backend language; TypeScript only for minimal Cloudflare adapters if required.
+- *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; R2; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE.
+
+## Test Results
+
+- Phase 0: pending audit artifact completion.
+- Build/deploy/runtime tests: not yet run (scaffold not created).
+
+## Next Phase Prerequisites
+
+- Complete Phase 0 audit docs and migration risk assessment before Phase 1 implementation decisions are finalized.
+- Phase 1 requires Cloudflare credentials/environment for deployment verification; local scaffolding can proceed first.
