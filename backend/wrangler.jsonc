@@ -1,4 +1,11 @@
 {
+  // Cloudflare Workers config (backend API). Free-tier oriented.
+  // Free tier notes (verify current quotas in dashboard before production):
+  // - Workers: 100k requests/day, 10ms CPU/invocation, 128MB memory, 3MB bundle (paid higher)
+  // - D1: 5M rows read/day, 100k rows written/day, 5GB storage
+  // - R2: 10GB storage, 1M Class A/month, 10M Class B/month (requires dashboard enablement)
+  // - DO: 100k requests/day, 13k GB-s/day, SQLite storage included in free plan limits
+  // Do not add paid services (Queues paid features, Hyperdrive, Analytics Engine advanced, etc.) without approval.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "remainwith-backend",
   "main": "./worker.mjs",
@@ -14,15 +21,21 @@
     {
       "binding": "DB",
       "database_name": "remainwith-dev",
-      "database_id": "<set-after-create>",
+      "database_id": "1b4a435a-4c4e-46a9-8219-5a2799b078e0",
       "migrations_dir": "../migrations"
     }
   ],
+  // R2 BLOCKER: bucket creation failed with code 10042 "Please enable R2 through the Cloudflare Dashboard".
+  // This binding is a placeholder; do not claim R2 is created/provisioned until dashboard enablement is complete
+  // and `wrangler r2 bucket create remainwith-dev` succeeds.
   "r2_buckets": [
     {
       "binding": "BUCKET",
       "bucket_name": "remainwith-dev"
     }
   ],
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
 }

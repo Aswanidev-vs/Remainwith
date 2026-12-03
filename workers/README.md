@@ -31,18 +31,24 @@ Cloudflare Workers compatibility proof-of-concept for Remainwith rewrite.
 
 TinyGo not installed in this environment; `npm run build` uses TinyGo per template. `npm run build:go` uses standard Go wasm build.
 
-## Deploy verification (blocked)
+## Deploy verification
 
-Requires Cloudflare account + Wrangler auth + real resources:
+Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, account 2624a6dfe6248365c25ad85f4a9e692a).
+
+Resources/status:
+- D1 `remainwith-dev` (id `1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created; migration `0001_init.sql` applied remotely.
+- R2 `remainwith-poc` **NOT created** - blocked by code `10042` "Please enable R2 through the Cloudflare Dashboard". Enable R2 in dashboard, then run `npx wrangler r2 bucket create remainwith-poc`.
+- DO bindings configured in `wrangler.jsonc` (Counter, RoomDO); deployed verification pending.
 
 ```bash
 cd workers
 npm install
-# create resources, then update wrangler.jsonc IDs/names
-npx wrangler d1 create remainwith-poc
-npx wrangler r2 bucket create remainwith-poc
+# D1 already configured (remainwith-dev). Apply migrations if needed:
+# npx wrangler d1 migrations apply remainwith-dev --remote
+# R2 BLOCKED until dashboard enablement:
+# npx wrangler r2 bucket create remainwith-poc
 npx wrangler dev      # local/dev runtime
-npx wrangler deploy   # deployed verification
+npx wrangler deploy   # deployed verification (will fail until R2 bucket exists if BUCKET binding required)
 ```
 
 ## Compatibility notes

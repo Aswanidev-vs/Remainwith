@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Current phase:** Phase 1 — Cloudflare Compatibility Proof of Concept (scaffolding locally; deployment verification blocked on Cloudflare credentials)
+- **Current phase:** Phase 2 — Cloudflare Infrastructure Setup (D1 created + migration applied remotely; Pages project created; R2 blocked by dashboard enablement; local backend/workers build verified)
 - **Strategy:** Incremental migration on Cloudflare-first architecture. Keep app working across phases. No unnecessary rewrite beyond clean-slate scaffold; preserve behavior/contracts where applicable.
 - **Rewrite note:** Repository was cleared for a full rewrite (`23ccd25`). Legacy implementation is preserved in git history (pre-wipe commit parent/history) for reference during audit.
 
@@ -26,8 +26,8 @@
 | Phase | Name | Status | Notes |
 |---|---|---:|---|
 | 0 | Existing Project Audit | completed (docs) | Audit from git history; see `docs/PROJECT_AUDIT.md`. Deep contract extraction to be done on-demand per subsystem. |
-| 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; real deploy/binding/websocket verification requires Cloudflare account + Wrangler auth |
-| 2 | Cloudflare Infrastructure Setup | in_progress | Configs/scripts/migrations scaffolded; resource creation blocked on Cloudflare account |
+| 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; local js/wasm vet+build verified for backend/workers; deployed D1/R2/DO/WebSocket runtime verification still pending |
+| 2 | Cloudflare Infrastructure Setup | in_progress | Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, acct 2624a6dfe6248365c25ad85f4a9e692a). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created; `migrations/0001_init.sql` applied remotely. Pages project `remainwith` created (remainwith.pages.dev). R2 bucket creation BLOCKED: code 10042 "Please enable R2 through the Cloudflare Dashboard" - user action required. |
 | 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia scaffold builds; feature migration ongoing |
 | 4 | Go Backend Migration | in_progress | Backend worker scaffold compiles (js/wasm vet+build); endpoint parity/Workers runtime verification ongoing |
 | 5 | Database and Storage Migration | in_progress | Initial D1 schema + migration workflow scaffolded; R2 handlers/production migration blocked on Cloudflare |
@@ -91,25 +91,25 @@ Deliverables:
 - [x] Durable Object compatibility report (see `workers/README.md` - JS adapter required by workers-go pattern)
 - [x] List of experimental or unsupported features (see `workers/README.md`, `docs/PROJECT_AUDIT.md`)
 
-**Blocker:** Real deployment/verification requires Cloudflare account, Wrangler auth, and deployed resources.
+**Blocker:** Wrangler auth is available (pappy.rse@gmail.com). D1 created/migrated remotely. Deployed Worker/DO/WebSocket runtime verification still pending; R2 runtime blocked until dashboard enablement + bucket creation.
 
 ### Phase 2 — Cloudflare Infrastructure Setup
 **Goal:** Establish production infrastructure.
 
 Tasks:
-- [ ] Create Cloudflare Pages project (blocked: Cloudflare account)
-- [x] Configure Cloudflare Workers deployment (scaffolded: `workers/wrangler.jsonc`, `backend/wrangler.jsonc`)
-- [ ] Create D1 database (blocked: Cloudflare account)
-- [ ] Create R2 buckets (blocked: Cloudflare account)
-- [ ] Configure Durable Objects (PoC scaffolded; real namespace creation blocked)
-- [x] Configure dev/prod environments (scaffolded: env vars, `.dev.vars.example`, wrangler vars)
-- [x] Configure Wrangler (scaffolded configs)
-- [x] Set up secrets and environment bindings (documented; secrets require Wrangler auth)
-- [x] Configure deployment scripts (`scripts/dev-worker.sh`, `scripts/deploy-worker.sh`)
-- [x] Establish database migration workflow (`migrations/`, `scripts/apply-migrations.sh`)
-- [ ] Verify current free-tier quotas and limits (blocked: no dashboard access; documented guardrails)
+- [x] Create Cloudflare Pages project - **done**: `remainwith` created (`remainwith.pages.dev`) via Wrangler
+- [x] Configure Cloudflare Workers deployment - `backend/wrangler.jsonc`, `workers/wrangler.jsonc` updated for free tier (observability/head_sampling_rate, bindings, D1 database_id, R2 blocker comments)
+- [x] Create D1 database - **done**: `remainwith-dev` created (id `1b4a435a-4c4e-46a9-8219-5a2799b078e0`)
+- [ ] Create R2 buckets - **BLOCKED**: `wrangler r2 bucket create` failed with code `10042` "Please enable R2 through the Cloudflare Dashboard" (account 2624a6dfe6248365c25ad85f4a9e692a, pappy.rse@gmail.com). User must enable R2 in dashboard before buckets can be created.
+- [x] Configure Durable Objects - PoC bindings/migrations configured in `workers/wrangler.jsonc` (`COUNTER`, `ROOM_DO`, SQLite migrations v1/v2); deployed DO runtime verification pending
+- [x] Configure dev/prod environments - env vars in wrangler configs; `.dev.vars.example` documented previously
+- [x] Configure Wrangler - Wrangler v4.110.0 authenticated; configs validated/updated
+- [ ] Set up secrets and environment bindings - secrets still require explicit `wrangler secret put` (JWT_SECRET etc.); not created here
+- [x] Configure deployment scripts - `scripts/dev-worker.sh`, `scripts/deploy-worker.sh`, `scripts/deploy-pages.sh`
+- [x] Establish database migration workflow - `migrations/0001_init.sql`, `scripts/apply-migrations.sh`; **remote migration applied** to `remainwith-dev`
+- [x] Document free-tier quotas and guardrails - added to `backend/wrangler.jsonc`, `workers/wrangler.jsonc`, `docs/INFRASTRUCTURE.md` (verify current dashboard quotas before production)
 
-**Blocker:** Requires Cloudflare account/credentials; no paid services without approval.
+**Blockers:** R2 dashboard enablement required (code 10042). R2 buckets not created. Production secrets not set. Deployed Worker/Pages/DO runtime verification still pending.
 
 ### Phase 3 — Vue 3 Frontend Migration
 **Goal:** Move frontend to Vue 3 + TypeScript + Bun.
@@ -224,7 +224,9 @@ Tasks:
 
 ## Known Blockers / External Dependencies
 
-- **Cloudflare account + Wrangler auth** required for real deploy/binding verification (Phases 1,2,5,6,7,10).
+- **R2 dashboard enablement (USER ACTION REQUIRED)**: `wrangler r2 bucket create` failed with code `10042` "Please enable R2 through the Cloudflare Dashboard" for account `2624a6dfe6248365c25ad85f4a9e692a` (pappy.rse@gmail.com). Enable R2 in dashboard, then create `remainwith-dev` (and `remainwith-poc` if needed). Do not claim R2 provisioned until creation succeeds.
+- **Deployed runtime verification pending**: local backend/workers js/wasm vet+build pass; deployed Worker/Pages/DO/D1-runtime/R2-runtime/WebSocket verification still needed on Cloudflare.
+- **Production secrets not configured**: `JWT_SECRET` and any provider keys must be set via `wrangler secret put` before production use.
 - **Cloudflare Realtime SFU access/config** required for Phase 7.
 - **SFrame/MLS vetted implementation choice** and browser/runtime compatibility validation required for Phase 8.
 - **Production DNS/secrets/data** required for Phase 10.
@@ -236,22 +238,30 @@ Tasks:
 - *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; R2; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE.
 - *2026-12-03*: workers-go DO pattern requires JS DO class export; Go calls via namespace.Fetch. Accepted as minimal adapter.
 - *2026-12-03*: Phase 1 local compile verified (js/wasm vet+build). Deployed runtime verification blocked by missing Cloudflare credentials.
+- *2026-12-03*: Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, acct 2624a6dfe6248365c25ad85f4a9e692a). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created and `migrations/0001_init.sql` applied remotely. Pages project `remainwith` created. R2 bucket creation blocked by dashboard enablement (code 10042); R2 bindings kept as placeholders with explicit blocker comments - **R2 not provisioned**. Wrangler configs updated with free-tier guardrails and observability sampling.
 
 ## Test Results
 
 - **Phase 0:** `docs/PROJECT_AUDIT.md` created; legacy inventory/risks/sequence documented from git history.
 - **Phase 1 (local):** `workers` `GOOS=js GOARCH=wasm go vet ./...` OK; wasm build previously OK (8.1M).
-- **Phase 1 (deployed):** BLOCKED - no Cloudflare credentials/Wrangler auth; cannot verify D1/R2/DO/WebSocket runtime on Cloudflare.
+- **Phase 1 (deployed):** BLOCKED - deployed D1/R2/DO/WebSocket runtime verification still pending (auth now available; R2 blocked).
 - **Frontend (Phase 3):** `bun run build` OK (vite build succeeded).
 - **Backend (Phase 4):** `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm .` OK (11M); `go test ./internal/ratelimit/...` OK.
 - **Phase 6 (local scaffold):** RoomDO protocol scaffold added (auth token presence check, message validation, per-user rate limit, presence broadcast, /state). Deployed DO/WebSocket/hibernation tests BLOCKED.
 - **Phase 7:** SFU client/server interface stubs added (`frontend/src/services/realtime-sfu.ts`, `backend/internal/handlers/calls.go`); real Cloudflare Realtime SFU integration BLOCKED.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
+- **2026-12-03 infra/local verification (this run):**
+  - `cd backend && GOOS=js GOARCH=wasm go vet ./...` -> **OK** (no output, exit 0)
+  - `cd backend && GOOS=js GOARCH=wasm go build -o build/app.wasm .` -> **OK** (no output, exit 0)
+  - `cd workers && GOOS=js GOARCH=wasm go vet ./...` -> **OK** (no output, exit 0)
+  - Wrangler/auth/resource context provided by user: Wrangler v4.110.0, authenticated as `pappy.rse@gmail.com` (account `2624a6dfe6248365c25ad85f4a9e692a`); D1 `remainwith-dev` (`1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created and `migrations/0001_init.sql` applied remotely; Pages project `remainwith` created (`remainwith.pages.dev`); R2 bucket creation failed with code `10042` "Please enable R2 through the Cloudflare Dashboard".
 
 ## Next Phase Prerequisites
 
-- Provide Cloudflare account + Wrangler auth to run Phase 1/2 deployed verification and create D1/R2/DO resources.
+- **Enable R2 in Cloudflare Dashboard** (account 2624a6dfe6248365c25ad85f4a9e692a), then create buckets: `npx wrangler r2 bucket create remainwith-dev` (and `remainwith-poc` if needed).
+- Set production secrets before deploy: `npx wrangler secret put JWT_SECRET` (backend), etc.
+- Run deployed runtime verification: backend worker deploy, Pages deploy, D1/R2/DO/WebSocket smoke tests.
 - Provide/confirm Cloudflare Realtime SFU access for Phase 7.
 - Select vetted SFrame/MLS libraries and test matrix for Phase 8; do not claim E2EE before mandatory tests pass.
 - Provide production DNS/secrets/data migration window for Phase 10.
