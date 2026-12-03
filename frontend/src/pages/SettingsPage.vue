@@ -51,7 +51,7 @@ const auth = useAuthStore()
       <section class="card stack" aria-labelledby="notifications-heading">
         <div>
           <h2 id="notifications-heading" class="section-card-title">Notifications</h2>
-          <p class="muted" style="font-size:var(--text-sm);margin-top:var(--space-1)">Choose what reaches you.</p>
+          <p class="muted" style="font-size:var(--text-sm);margin-top:var(--space-1)">Choose what reaches you. Transactional email is powered by Resend when configured.</p>
         </div>
         <label class="checkbox-row" for="email-notifs">
           <input id="email-notifs" type="checkbox" checked disabled />
@@ -60,6 +60,9 @@ const auth = useAuthStore()
             <span style="display:block;font-size:var(--text-xs);color:var(--text-secondary);margin-top:2px">Receive occasional updates about activity that matters to you.</span>
           </span>
         </label>
+        <div class="notice-muted" style="font-size:var(--text-sm);color:var(--text-secondary);padding:var(--space-3) var(--space-4);background:var(--surface-muted);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <strong style="color:var(--text);font-weight:500;">Waitlist emails</strong> — confirmation emails are sent through Resend when <code>RESEND_API_KEY</code> and <code>RESEND_FROM</code> are configured on the backend.
+        </div>
       </section>
 
       <section class="card stack" aria-labelledby="account-heading">

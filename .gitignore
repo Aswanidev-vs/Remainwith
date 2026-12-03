@@ -40,3 +40,4 @@ coverage/
 
 # Dev vars
 !.dev.vars.example
+opencode.json

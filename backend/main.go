@@ -45,6 +45,7 @@ func main() {
 	}))
 
 	r.Get("/api/health", handlers.Health)
+	r.Post("/api/waitlist", handlers.JoinWaitlist)
 
 	r.Route("/api/auth", func(r chi.Router) {
 		r.Post("/signup", handlers.Signup)

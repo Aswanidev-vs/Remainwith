@@ -14,7 +14,8 @@ const scrolled = ref(false)
 const waitlistEmail = ref('')
 const waitlistStatus = ref<'idle' | 'error' | 'success' | 'fallback'>('idle')
 const waitlistMessage = ref('')
-const waitlistEndpoint = '' // Configure when a waitlist endpoint is available.
+const waitlistSubmitting = ref(false)
+const waitlistEndpoint = (import.meta.env.VITE_WAITLIST_ENDPOINT as string | undefined) || '/api/waitlist'
 
 const year = new Date().getFullYear()
 const waitlistConfigured = computed(() => waitlistEndpoint.trim().length > 0)
@@ -51,19 +52,25 @@ async function submitWaitlist() {
     waitlistMessage.value = 'Waitlist signups are not connected yet. For now, follow the rebuild on GitHub for updates.'
     return
   }
+  waitlistSubmitting.value = true
   try {
-    const res = await fetch(waitlistEndpoint, {
+    const base = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
+    const endpoint = waitlistEndpoint.startsWith('http') ? waitlistEndpoint : `${base}${waitlistEndpoint}`
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, source: 'landing' }),
     })
-    if (!res.ok) throw new Error('Request failed')
+    const data = await res.json().catch(() => null)
+    if (!res.ok) throw new Error(data?.error || 'Request failed')
     waitlistStatus.value = 'success'
-    waitlistMessage.value = "You're on the list. We'll be in touch with occasional updates."
+    waitlistMessage.value = data?.message || "You're on the list. We'll be in touch with occasional updates."
     waitlistEmail.value = ''
-  } catch {
+  } catch (e: any) {
     waitlistStatus.value = 'error'
-    waitlistMessage.value = 'Something went wrong. Please try again in a moment.'
+    waitlistMessage.value = e?.message || 'Something went wrong. Please try again in a moment.'
+  } finally {
+    waitlistSubmitting.value = false
   }
 }
 </script>
@@ -421,7 +428,7 @@ async function submitWaitlist() {
                       :aria-invalid="waitlistStatus === 'error' ? 'true' : undefined"
                     />
                   </div>
-                  <button class="btn btn-primary" type="submit">Join waitlist</button>
+                  <button class="btn btn-primary" type="submit" :disabled="waitlistSubmitting">{{ waitlistSubmitting ? 'Joining…' : 'Join waitlist' }}</button>
                 </div>
                 <p
                   v-if="waitlistMessage"
