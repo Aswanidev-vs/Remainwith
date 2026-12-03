@@ -30,7 +30,7 @@ Remainwith is being rewritten as a **Cloudflare-first** application. The v3 rewr
 | Frontend (custom domain) | https://remainwith.aswanidev.xyz/ |
 | Frontend (Pages) | https://remainwith.pages.dev (project: `remainwith`) |
 | Backend Worker | https://remainwith-backend.resonant-uncharted28.workers.dev |
-| D1 database | `remainwith-dev` (`1b4a435a-4c4e-46a9-8219-5a2799b078e0`) |
+| D1 database | `remainwith-dev` (Cloudflare D1) |
 
 The custom domain is served by Cloudflare Pages. Browser API requests go same-origin to `/api/*`; a Pages Function proxy (`frontend/functions/api/[[path]].ts`) forwards them to the backend Worker. This keeps auth cookies same-origin.
 
