@@ -12,7 +12,7 @@
   "compatibility_date": "2026-12-03",
   "compatibility_flags": ["streams_enable_constructors"],
   "build": {
-    "command": "npm run build"
+    "command": "npm run build:go"
   },
   "vars": {
     "APP_ENV": "development"
@@ -25,15 +25,10 @@
       "migrations_dir": "../migrations"
     }
   ],
-  // R2 BLOCKER: bucket creation failed with code 10042 "Please enable R2 through the Cloudflare Dashboard".
-  // This binding is a placeholder; do not claim R2 is created/provisioned until dashboard enablement is complete
-  // and `wrangler r2 bucket create remainwith-dev` succeeds.
-  "r2_buckets": [
-    {
-      "binding": "BUCKET",
-      "bucket_name": "remainwith-dev"
-    }
-  ],
+  // R2 BLOCKED (code 10042): enable R2 in Cloudflare Dashboard, then:
+  //   npx wrangler r2 bucket create remainwith-dev
+  //   restore: "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "remainwith-dev" }]
+  "r2_buckets": [],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
