@@ -319,7 +319,7 @@ select {
   letter-spacing: -0.01em; color: var(--text); text-decoration: none; flex-shrink: 0;
 }
 .brand:hover { color: var(--text); text-decoration: none; }
-.brand__mark { width: 28px; height: 16px; color: var(--accent); flex-shrink: 0; }
+.brand__mark { height: 32px; width: auto; flex-shrink: 0; display: block; object-fit: contain; }
 .app-nav { display: flex; align-items: center; gap: var(--space-1); }
 .app-nav a {
   padding: 0.5rem 0.75rem;
