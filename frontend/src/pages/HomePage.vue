@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import HorizonMark from '../components/HorizonMark.vue'
 import HorizonDivider from '../components/HorizonDivider.vue'
 import ThemeToggle from '../components/ThemeToggle.vue'
 import { useReveal } from '../composables/useReveal'
@@ -75,7 +74,7 @@ async function submitWaitlist() {
     <header class="landing-header" :class="{ 'is-scrolled': scrolled }">
       <div class="container landing-header__inner">
         <a class="brand" href="#hero" aria-label="Remainwith home">
-          <HorizonMark class="brand__mark" />
+          <img src="/logo-mark.png" alt="" class="brand__mark" width="32" height="32" decoding="async" />
           <span>Remainwith</span>
         </a>
 
@@ -148,7 +147,7 @@ async function submitWaitlist() {
               <div class="preview__chrome">
                 <div class="preview__dots" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="preview__chrome-title">Remainwith</div>
-                <HorizonMark class="preview__chrome-mark" />
+                <img src="/logo-mark.png" alt="" class="preview__chrome-mark" width="20" height="20" decoding="async" />
               </div>
               <div class="preview__body">
                 <aside class="preview__sidebar" aria-hidden="true">
@@ -451,7 +450,7 @@ async function submitWaitlist() {
         <div class="site-footer__grid">
           <div class="site-footer__brand">
             <a class="brand" href="#hero" aria-label="Remainwith home">
-              <HorizonMark class="brand__mark" />
+              <img src="/logo-mark.png" alt="" class="brand__mark" width="32" height="32" decoding="async" />
               <span>Remainwith</span>
             </a>
             <p>A calmer place for conversations, rooms, and calls.</p>

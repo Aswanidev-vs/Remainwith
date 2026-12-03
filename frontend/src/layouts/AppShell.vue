@@ -32,7 +32,7 @@ async function handleLogout() {
     <header class="app-header">
       <div class="container app-header__inner">
         <RouterLink class="brand" to="/" aria-label="Remainwith home">
-          <img src="/logo.png" alt="" class="brand__mark" width="48" height="32" decoding="async" />
+          <img src="/logo-mark.png" alt="" class="brand__mark" width="32" height="32" decoding="async" />
           <span>Remainwith</span>
         </RouterLink>
 
