@@ -1,2 +1,44 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Env / secrets
 .env
-tmp/*.exe
+.env.*
+!.env.example
+
+# Node / Bun / frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Go / build
+bin/
+tmp/
+*.exe
+*.test
+*.out
+*.wasm
+workers/build/
+backend/build/
+
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Logs
+*.log
+
+# Coverage
+coverage/
+
+# Dev vars
+!.dev.vars.example
+opencode.json
+.mimocode/

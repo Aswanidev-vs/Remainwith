@@ -1,0 +1,4 @@
+github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
+github.com/go-chi/chi/v5 v5.5.0/go.mod h1:d1IG7GtKPSjPyBP365PH8sAGVHk3qfB/IhjFNRH1wWM=
+github.com/syumai/workers-go v0.36.1-0.20261101075724-e63084a9f753 h1:lLnx+fG5jcBEsXGKR0/Q4PRSkZEYzSi94HEGi2gFQ2o=
+github.com/syumai/workers-go v0.36.1-0.20261101075724-e63084a9f753/go.mod h1:nGxyOzoikm2rDoGAduCQucbljH9wjhdk+4Rk4leKCBQ=

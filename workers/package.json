@@ -1,0 +1,15 @@
+{
+  "name": "remainwith-worker-poc",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "go run github.com/syumai/workers-go/cmd/workers-assets-gen && tinygo build -o ./build/app.wasm -target wasm -no-debug ./...",
+    "build:go": "go run github.com/syumai/workers-go/cmd/workers-assets-gen -mode=go && node -e \"require('child_process').execSync('go build -o ./build/app.wasm .',{stdio:'inherit',env:{...process.env,GOOS:'js',GOARCH:'wasm'}})\"",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "go vet ./..."
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

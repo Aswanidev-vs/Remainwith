@@ -1,0 +1,35 @@
+{
+  // Cloudflare Workers config (backend API). Free-tier oriented.
+  // Free tier notes (verify current quotas in dashboard before production):
+  // - Workers: 100k requests/day, 10ms CPU/invocation, 128MB memory, 3MB bundle (paid higher)
+  // - D1: 5M rows read/day, 100k rows written/day, 5GB storage
+  // - R2: 10GB storage, 1M Class A/month, 10M Class B/month (requires dashboard enablement)
+  // - DO: 100k requests/day, 13k GB-s/day, SQLite storage included in free plan limits
+  // Do not add paid services (Queues paid features, Hyperdrive, Analytics Engine advanced, etc.) without approval.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "remainwith-backend",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["streams_enable_constructors"],
+  "build": {
+    "command": "npm run build:go"
+  },
+  "vars": {
+    "APP_ENV": "development"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "remainwith-dev",
+      "database_id": "1b4a435a-4c4e-46a9-8219-5a2799b078e0",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  // File/object storage: D1-backed (files table, migration 0002_files.sql) for free-tier/default setup.
+  // Optional R2 can be enabled later via Cloudflare Dashboard if needed for larger objects.
+  "r2_buckets": [],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

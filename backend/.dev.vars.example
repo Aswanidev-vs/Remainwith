@@ -1,0 +1,4 @@
+JWT_SECRET=replace-with-32-byte-hex
+APP_ENV=development
+RESEND_API_KEY=re_your_resend_api_key
+RESEND_FROM=Remainwith <onboarding@resend.dev>
