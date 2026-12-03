@@ -8,7 +8,26 @@ Go/WASM backend for Cloudflare Workers.
 - D1 access via `database/sql` + d1 driver
 - Auth: signup/login/me/logout, JWT HS256 cookie
 - Journals: list/create/update/delete (auth required)
-- Placeholders: groups, websocket/DO realtime (Phase 6), uploads (Phase 5)
+- Uploads: D1-backed file storage (`POST /api/uploads`, `GET /api/uploads/*`, `GET /api/files/*`; 2 MiB limit)
+- Placeholders: groups, websocket/DO realtime (Phase 6)
+
+## Local development secrets
+
+`wrangler dev` loads `backend/.dev.vars` (gitignored). Required:
+
+```ini
+JWT_SECRET=replace-with-32-byte-hex
+APP_ENV=development
+```
+
+Copy from `.dev.vars.example` and generate a secret:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Without `JWT_SECRET`, signup/login fail with `token issue failed: JWT_SECRET not configured`.
+For deployed Workers, set it with `npx wrangler secret put JWT_SECRET`.
 
 ## Verify
 

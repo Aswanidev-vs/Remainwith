@@ -60,7 +60,7 @@ func Signup(w http.ResponseWriter, r *http.Request) {
 	id, _ := res.LastInsertId()
 	token, err := auth.IssueToken(id, req.Email, req.Name)
 	if err != nil {
-		Error(w, http.StatusInternalServerError, "token issue failed")
+		Error(w, http.StatusInternalServerError, "token issue failed: "+err.Error())
 		return
 	}
 	setAuthCookie(w, token, false)
@@ -93,7 +93,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 	token, err := auth.IssueToken(u.ID, u.Email, u.Name)
 	if err != nil {
-		Error(w, http.StatusInternalServerError, "token issue failed")
+		Error(w, http.StatusInternalServerError, "token issue failed: "+err.Error())
 		return
 	}
 	setAuthCookie(w, token, false)
