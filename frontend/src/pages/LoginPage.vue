@@ -6,6 +6,7 @@ import { useAuthStore } from '../stores/auth'
 
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const auth = useAuthStore()
 const router = useRouter()
 
@@ -32,7 +33,25 @@ async function submit() {
           </div>
           <div class="field">
             <label for="login-password">Password</label>
-            <input id="login-password" v-model="password" type="password" autocomplete="current-password" required placeholder="Your password" />
+            <div class="password-wrap">
+              <input
+                id="login-password"
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                required
+                placeholder="Your password"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-pressed="showPassword"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
           </div>
           <button class="btn btn-primary btn-block" type="submit" :disabled="auth.loading">
             {{ auth.loading ? 'Signing in…' : 'Sign in' }}

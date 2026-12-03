@@ -7,6 +7,7 @@ import { useAuthStore } from '../stores/auth'
 const name = ref('')
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const auth = useAuthStore()
 const router = useRouter()
 
@@ -37,7 +38,26 @@ async function submit() {
           </div>
           <div class="field">
             <label for="signup-password">Password</label>
-            <input id="signup-password" v-model="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
+            <div class="password-wrap">
+              <input
+                id="signup-password"
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                required
+                minlength="8"
+                placeholder="At least 8 characters"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-pressed="showPassword"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
             <p class="field-hint">Use at least 8 characters.</p>
           </div>
           <button class="btn btn-primary btn-block" type="submit" :disabled="auth.loading">
