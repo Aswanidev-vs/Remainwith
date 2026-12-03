@@ -5,7 +5,7 @@ set -euo pipefail
 # Prerequisites:
 #   - Wrangler v4 authenticated: npx wrangler login (or wrangler whoami)
 #   - Bun installed (frontend uses bun) OR use npm run build
-#   - Pages project exists: remainwith (remainwith.pages.dev)
+#   - Pages project exists: remainwith (custom domain: https://remainwith.aswanidev.xyz/, also remainwith.pages.dev)
 #
 # Frontend build config (Cloudflare Pages):
 #   Build command: bun run build

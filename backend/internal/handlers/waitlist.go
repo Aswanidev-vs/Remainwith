@@ -100,7 +100,7 @@ func waitlistHTML(addr string) string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td style="vertical-align:middle;padding-right:10px;">
-                    <img src="https://remainwith.pages.dev/logo-mark.png" width="28" height="22" alt="Remainwith" style="display:block;border:0;width:28px;height:22px;" />
+                    <img src="https://remainwith.aswanidev.xyz/logo-mark.png" width="28" height="22" alt="Remainwith" style="display:block;border:0;width:28px;height:22px;" />
                   </td>
                   <td style="vertical-align:middle;font-size:13px;line-height:18px;letter-spacing:1.5px;text-transform:uppercase;color:#6B7C6E;font-family:Arial,Helvetica,sans-serif;">Remainwith</td>
                 </tr>
@@ -115,7 +115,7 @@ func waitlistHTML(addr string) string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td bgcolor="#6B7C6E" style="background-color:#6B7C6E;">
-                    <a href="https://remainwith.pages.dev" style="display:inline-block;padding:14px 24px;font-size:14px;line-height:20px;font-weight:600;color:#F7F6F3;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">Visit Remainwith</a>
+                    <a href="https://remainwith.aswanidev.xyz" style="display:inline-block;padding:14px 24px;font-size:14px;line-height:20px;font-weight:600;color:#F7F6F3;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">Visit Remainwith</a>
                   </td>
                 </tr>
               </table>

@@ -5,7 +5,7 @@
 | Resource | Purpose | Binding/Config | Status |
 |---|---|---|---|
 | Workers | Go/WASM API + realtime adapters | `backend/wrangler.jsonc`, `workers/wrangler.jsonc` | Configs updated for free tier; local build/vet verified; deployed runtime verification pending |
-| Pages | Vue 3 frontend | `frontend/` (`bun run build`, output `dist`) | Pages project `remainwith` created (`remainwith.pages.dev`); deployment pending |
+| Pages | Vue 3 frontend | `frontend/` (`bun run build`, output `dist`) | Pages project `remainwith` created; custom domain `https://remainwith.aswanidev.xyz/` (also `remainwith.pages.dev`); deployment pending |
 | D1 | Primary SQL database | binding `DB`, `database_name=remainwith-dev`, `database_id=1b4a435a-4c4e-46a9-8219-5a2799b078e0` | **Created**; `migrations/0001_init.sql` **applied remotely** |
 | R2 | File/object storage | binding `BUCKET` | **BLOCKED** - bucket creation failed with code `10042` "Please enable R2 through the Cloudflare Dashboard". Config placeholders only; **do not claim R2 created** |
 | Durable Objects | Room/presence/realtime coordination | `workers/wrangler.jsonc` bindings `COUNTER`, `ROOM_DO`; SQLite migrations `v1`,`v2` | Configured in PoC worker; deployed verification pending |
@@ -67,7 +67,7 @@ npx wrangler whoami
 
 ### Frontend (Cloudflare Pages)
 
-Pages project: `remainwith` (`remainwith.pages.dev`).
+Pages project: `remainwith` (custom domain: `https://remainwith.aswanidev.xyz/`, also `remainwith.pages.dev`).
 
 ```bash
 # Build frontend

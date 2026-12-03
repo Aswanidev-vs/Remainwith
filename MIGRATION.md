@@ -97,7 +97,7 @@ Deliverables:
 **Goal:** Establish production infrastructure.
 
 Tasks:
-- [x] Create Cloudflare Pages project - **done**: `remainwith` created (`remainwith.pages.dev`) via Wrangler
+- [x] Create Cloudflare Pages project - **done**: `remainwith` created (`remainwith.pages.dev`, custom domain `https://remainwith.aswanidev.xyz/`) via Wrangler
 - [x] Configure Cloudflare Workers deployment - `backend/wrangler.jsonc`, `workers/wrangler.jsonc` updated for free tier (observability/head_sampling_rate, bindings, D1 database_id, R2 blocker comments)
 - [x] Create D1 database - **done**: `remainwith-dev` created (id `1b4a435a-4c4e-46a9-8219-5a2799b078e0`)
 - [ ] Create R2 buckets - **BLOCKED**: `wrangler r2 bucket create` failed with code `10042` "Please enable R2 through the Cloudflare Dashboard" (account 2624a6dfe6248365c25ad85f4a9e692a, pappy.rse@gmail.com). User must enable R2 in dashboard before buckets can be created.
@@ -251,12 +251,12 @@ Tasks:
 - **Phase 7:** SFU client/server interface stubs added (`frontend/src/services/realtime-sfu.ts`, `backend/internal/handlers/calls.go`); real Cloudflare Realtime SFU integration BLOCKED.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
-- **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version efd6451a-17dd-4e71-baee-deb199bf4d72). `GET /api/health` => `{"ok":true,"service":"remainwith-backend"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated through `0002_files.sql`. File storage is D1-backed (`files` table), not R2. R2 dashboard enablement (code 10042) is optional.
+- **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version efd6451a-17dd-4e71-baee-deb199bf4d72). `GET /api/health` => `{"ok":true,"service":"remainwith-backend"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (custom domain https://remainwith.aswanidev.xyz/) (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated through `0002_files.sql`. File storage is D1-backed (`files` table), not R2. R2 dashboard enablement (code 10042) is optional.
 - **2026-12-03 infra/local verification (this run):**
   - `cd backend && GOOS=js GOARCH=wasm go vet ./...` -> **OK** (no output, exit 0)
   - `cd backend && GOOS=js GOARCH=wasm go build -o build/app.wasm .` -> **OK** (no output, exit 0)
   - `cd workers && GOOS=js GOARCH=wasm go vet ./...` -> **OK** (no output, exit 0)
-  - Wrangler/auth/resource context provided by user: Wrangler v4.110.0, authenticated as `pappy.rse@gmail.com` (account `2624a6dfe6248365c25ad85f4a9e692a`); D1 `remainwith-dev` (`1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created and `migrations/0001_init.sql` applied remotely; Pages project `remainwith` created (`remainwith.pages.dev`); R2 bucket creation failed with code `10042` "Please enable R2 through the Cloudflare Dashboard".
+  - Wrangler/auth/resource context provided by user: Wrangler v4.110.0, authenticated as `pappy.rse@gmail.com` (account `2624a6dfe6248365c25ad85f4a9e692a`); D1 `remainwith-dev` (`1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created and `migrations/0001_init.sql` applied remotely; Pages project `remainwith` created (`remainwith.pages.dev`, custom domain `https://remainwith.aswanidev.xyz/`); R2 bucket creation failed with code `10042` "Please enable R2 through the Cloudflare Dashboard".
 
 ## Next Phase Prerequisites
 

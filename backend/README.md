@@ -42,6 +42,6 @@ GOOS=js GOARCH=wasm go build -o build/app.wasm .
 
 - Wrangler authenticated (pappy.rse@gmail.com, account 605004a8c501a69ff21911fb37b368a1).
 - D1 `remainwith-dev` (id `1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created; migrations `0001_init.sql`, `0002_files.sql` applied remotely.
-- Pages project `remainwith` deployed (`remainwith.pages.dev` / latest preview deploy).
+- Pages project `remainwith` deployed (custom domain: `https://remainwith.aswanidev.xyz/`, also `remainwith.pages.dev`).
 - Backend Worker deployed: https://remainwith-backend.resonant-uncharted28.workers.dev (`/api/health` verified).
 - **File storage:** D1-backed (`files` table, 2MiB limit) by default. R2 is optional and currently blocked on dashboard enablement (code 10042); not required for current uploads/config storage.
