@@ -76,6 +76,17 @@ func main() {
 		r.Post("/join", handlers.JoinCall)
 	})
 
+	r.Route("/api/uploads", func(r chi.Router) {
+		r.Use(appmw.RequireAuth)
+		r.Post("/", handlers.UploadFile)
+		r.Get("/*", handlers.GetUploadMetadata)
+	})
+
+	r.Route("/api/files", func(r chi.Router) {
+		r.Use(appmw.RequireAuth)
+		r.Get("/*", handlers.ServeFile)
+	})
+
 	r.Get("/api/ws", func(w http.ResponseWriter, r *http.Request) {
 		handlers.JSON(w, 501, map[string]any{"error": "websocket endpoint scaffolded; see Phase 6 DO adapter"})
 	})

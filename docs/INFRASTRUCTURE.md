@@ -83,20 +83,19 @@ Cloudflare Pages dashboard config (if using Git integration):
 - **Build command:** `bun run build`
 - **Build output directory:** `dist`
 
-## R2 dashboard enablement blocker
+## File storage (D1 default)
 
-R2 bucket creation failed via Wrangler/API:
+R2 bucket creation was blocked on this account (code `10042`, "Please enable R2 through the Cloudflare Dashboard"). To stay on free tier without dashboard R2 enablement, file/object storage now uses D1:
 
-- **Error:** code `10042`, message `"Please enable R2 through the Cloudflare Dashboard"`
-- **Impact:** R2 bucket bindings in `backend/wrangler.jsonc` (`remainwith-dev`) and `workers/wrangler.jsonc` (`remainwith-poc`) are **placeholders only**.
-- **Required user action:** Enable R2 in Cloudflare Dashboard for account `2624a6dfe6248365c25ad85f4a9e692a` (pappy.rse@gmail.com), then create buckets:
+- **Migration:** `migrations/0002_files.sql` creates `files` table (key, content_type, size_bytes, body BLOB, owner_id, timestamps).
+- **Backend endpoints:** `POST /api/uploads` (multipart, auth), `GET /api/uploads/*` (metadata, owner), `GET /api/files/*` (content, owner).
+- **Limit:** 2 MiB per upload (D1 row/DB limits apply). For larger objects, enable R2 in dashboard and add an R2-backed path.
 
+Optional R2 enablement (only if needed later):
 ```bash
 npx wrangler r2 bucket create remainwith-dev
-npx wrangler r2 bucket create remainwith-poc   # if PoC worker needs separate bucket
+# then add r2_buckets binding and implement R2-backed handler
 ```
-
-Do not mark R2 as provisioned until bucket creation succeeds.
 
 ## Local verification
 

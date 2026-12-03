@@ -1,7 +1,7 @@
 import { api } from './api'
 
 export async function uploadFile(file: File): Promise<{ key: string; url?: string }> {
-  // Phase 5 will replace with presigned/R2-backed flow.
+  // D1-backed file storage (free tier). R2 can be added later if dashboard-enabled.
   const form = new FormData()
   form.append('file', file)
   const res = await fetch('/api/uploads', { method: 'POST', body: form, credentials: 'include' })

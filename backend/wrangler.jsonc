@@ -25,9 +25,8 @@
       "migrations_dir": "../migrations"
     }
   ],
-  // R2 BLOCKED (code 10042): enable R2 in Cloudflare Dashboard, then:
-  //   npx wrangler r2 bucket create remainwith-dev
-  //   restore: "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "remainwith-dev" }]
+  // File/object storage: D1-backed (files table, migration 0002_files.sql) for free-tier/default setup.
+  // Optional R2 can be enabled later via Cloudflare Dashboard if needed for larger objects.
   "r2_buckets": [],
   "observability": {
     "enabled": true,

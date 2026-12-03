@@ -19,7 +19,7 @@ Cloudflare Workers compatibility proof-of-concept for Remainwith rewrite.
 | GET | `/api/health` | Health check |
 | GET | `/api/poc/env` | Env/binding presence notes |
 | GET/POST | `/api/poc/d1` | D1 create table + param insert/query |
-| GET/PUT/POST/DELETE | `/api/poc/r2/{key}` | R2 object read/write/delete |
+| GET/PUT/POST/DELETE | `/api/poc/files/{key}` | D1-backed file/object read/write/delete (R2 replacement) |
 | GET | `/api/poc/do?action=increment|decrement|` | Durable Object counter via namespace fetch |
 | GET | `/api/poc/ws` | WebSocket echo (upgrade + goroutine loop) |
 
@@ -33,11 +33,11 @@ TinyGo not installed in this environment; `npm run build` uses TinyGo per templa
 
 ## Deploy verification
 
-Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, account 2624a6dfe6248365c25ad85f4a9e692a).
+Wrangler authenticated (pappy.rse@gmail.com, account 605004a8c501a69ff21911fb37b368a1).
 
 Resources/status:
-- D1 `remainwith-dev` (id `1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created; migration `0001_init.sql` applied remotely.
-- R2 `remainwith-poc` **NOT created** - blocked by code `10042` "Please enable R2 through the Cloudflare Dashboard". Enable R2 in dashboard, then run `npx wrangler r2 bucket create remainwith-poc`.
+- D1 `remainwith-dev` (id `1b4a435a-4c4e-46a9-8219-5a2799b078e0`) created; migrations 0001/0002 applied remotely.
+- File storage: D1-backed (`files` table) via `/api/poc/files/*`; R2 optional, blocked by dashboard enablement (code 10042).
 - DO bindings configured in `wrangler.jsonc` (Counter, RoomDO); deployed verification pending.
 
 ```bash

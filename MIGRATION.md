@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Current phase:** Phase 2 — Cloudflare Infrastructure Setup (D1 created + migration applied remotely; Pages project created; R2 blocked by dashboard enablement; local backend/workers build verified)
+- **Current phase:** Phase 2 — Cloudflare Infrastructure Setup (D1 created + 0001/0002 migrations applied remotely; Pages project created; backend deployed; D1 file storage default; R2 optional/blocked at dashboard)
 - **Strategy:** Incremental migration on Cloudflare-first architecture. Keep app working across phases. No unnecessary rewrite beyond clean-slate scaffold; preserve behavior/contracts where applicable.
 - **Rewrite note:** Repository was cleared for a full rewrite (`23ccd25`). Legacy implementation is preserved in git history (pre-wipe commit parent/history) for reference during audit.
 
@@ -27,7 +27,7 @@
 |---|---|---:|---|
 | 0 | Existing Project Audit | completed (docs) | Audit from git history; see `docs/PROJECT_AUDIT.md`. Deep contract extraction to be done on-demand per subsystem. |
 | 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; local js/wasm vet+build verified for backend/workers; deployed D1/R2/DO/WebSocket runtime verification still pending |
-| 2 | Cloudflare Infrastructure Setup | in_progress | Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, acct 2624a6dfe6248365c25ad85f4a9e692a). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created; `migrations/0001_init.sql` applied remotely. Pages project `remainwith` created (remainwith.pages.dev). R2 bucket creation BLOCKED: code 10042 "Please enable R2 through the Cloudflare Dashboard" - user action required. |
+| 2 | Cloudflare Infrastructure Setup | in_progress | Wrangler authenticated (pappy.rse@gmail.com, acct 605004a8c501a69ff21911fb37b368a1). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created; migrations 0001/0002 applied remotely. Pages `remainwith` deployed. Backend Worker deployed. R2 dashboard enablement blocked (code 10042) but **not required** - D1 file storage is default. |
 | 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia scaffold builds; feature migration ongoing |
 | 4 | Go Backend Migration | in_progress | Backend worker scaffold compiles (js/wasm vet+build); endpoint parity/Workers runtime verification ongoing |
 | 5 | Database and Storage Migration | in_progress | Initial D1 schema + migration workflow scaffolded; R2 handlers/production migration blocked on Cloudflare |
@@ -224,8 +224,8 @@ Tasks:
 
 ## Known Blockers / External Dependencies
 
-- **R2 dashboard enablement (USER ACTION REQUIRED)**: `wrangler r2 bucket create` failed with code `10042` "Please enable R2 through the Cloudflare Dashboard" for account `2624a6dfe6248365c25ad85f4a9e692a` (pappy.rse@gmail.com). Enable R2 in dashboard, then create `remainwith-dev` (and `remainwith-poc` if needed). Do not claim R2 provisioned until creation succeeds.
-- **Deployed runtime verification pending**: local backend/workers js/wasm vet+build pass; deployed Worker/Pages/DO/D1-runtime/R2-runtime/WebSocket verification still needed on Cloudflare.
+- **R2 dashboard enablement (OPTIONAL, not required)**: `wrangler r2 bucket` failed with code `10042` "Please enable R2 through the Cloudflare Dashboard" for account `605004a8c501a69ff21911fb37b368a1`. File storage now defaults to D1 `files` table (`0002_files.sql`, 2MiB/upload limit). Enable R2 only if large-object storage is needed later.
+- **Deployed runtime verification pending**: backend Worker + Pages deployed and health/HTTP verified; DO/WebSocket/SFU/E2EE runtime verification still needed on Cloudflare.
 - **Production secrets not configured**: `JWT_SECRET` and any provider keys must be set via `wrangler secret put` before production use.
 - **Cloudflare Realtime SFU access/config** required for Phase 7.
 - **SFrame/MLS vetted implementation choice** and browser/runtime compatibility validation required for Phase 8.
@@ -235,7 +235,7 @@ Tasks:
 ## Architectural Decisions
 
 - *2026-12-03*: Full clean-slate rewrite initiated; legacy code preserved in git history. Go remains primary backend language; TypeScript only for minimal Cloudflare adapters if required.
-- *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; R2; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE.
+- *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE. File/object storage defaults to D1 BLOBs on free tier; R2 optional only if dashboard-enabled and large-object storage is needed.
 - *2026-12-03*: workers-go DO pattern requires JS DO class export; Go calls via namespace.Fetch. Accepted as minimal adapter.
 - *2026-12-03*: Phase 1 local compile verified (js/wasm vet+build). Deployed runtime verification blocked by missing Cloudflare credentials.
 - *2026-12-03*: Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, acct 2624a6dfe6248365c25ad85f4a9e692a). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created and `migrations/0001_init.sql` applied remotely. Pages project `remainwith` created. R2 bucket creation blocked by dashboard enablement (code 10042); R2 bindings kept as placeholders with explicit blocker comments - **R2 not provisioned**. Wrangler configs updated with free-tier guardrails and observability sampling.
@@ -251,7 +251,7 @@ Tasks:
 - **Phase 7:** SFU client/server interface stubs added (`frontend/src/services/realtime-sfu.ts`, `backend/internal/handlers/calls.go`); real Cloudflare Realtime SFU integration BLOCKED.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
-- **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version ea536699-19f7-49eb-8a13-26e117d997ce). `GET /api/health` => `{"ok":true,"service":"remainwith-backend","time":"2026-12-03T12:57:13.567Z"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated remotely. R2 binding temporarily removed from worker config to unblock deploy; R2 bucket creation blocked by dashboard enablement (code 10042).
+- **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version efd6451a-17dd-4e71-baee-deb199bf4d72). `GET /api/health` => `{"ok":true,"service":"remainwith-backend"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated through `0002_files.sql`. File storage is D1-backed (`files` table), not R2. R2 dashboard enablement (code 10042) is optional.
 - **2026-12-03 infra/local verification (this run):**
   - `cd backend && GOOS=js GOARCH=wasm go vet ./...` -> **OK** (no output, exit 0)
   - `cd backend && GOOS=js GOARCH=wasm go build -o build/app.wasm .` -> **OK** (no output, exit 0)

@@ -24,9 +24,8 @@
       "database_id": "1b4a435a-4c4e-46a9-8219-5a2799b078e0"
     }
   ],
-  // R2 BLOCKED (code 10042): enable R2 in Cloudflare Dashboard, then:
-  //   npx wrangler r2 bucket create remainwith-poc
-  //   restore: "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "remainwith-poc" }]
+  // File/object storage: D1-backed (files table) for free-tier/default setup.
+  // Optional R2 can be enabled later via Cloudflare Dashboard if needed for larger objects.
   "r2_buckets": [],
   "durable_objects": {
     "bindings": [
