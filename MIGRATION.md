@@ -251,6 +251,7 @@ Tasks:
 - **Phase 7:** SFU client/server interface stubs added (`frontend/src/services/realtime-sfu.ts`, `backend/internal/handlers/calls.go`); real Cloudflare Realtime SFU integration BLOCKED.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
+- **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version ea536699-19f7-49eb-8a13-26e117d997ce). `GET /api/health` => `{"ok":true,"service":"remainwith-backend","time":"2026-12-03T12:57:13.567Z"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated remotely. R2 binding temporarily removed from worker config to unblock deploy; R2 bucket creation blocked by dashboard enablement (code 10042).
 - **2026-12-03 infra/local verification (this run):**
   - `cd backend && GOOS=js GOARCH=wasm go vet ./...` -> **OK** (no output, exit 0)
   - `cd backend && GOOS=js GOARCH=wasm go build -o build/app.wasm .` -> **OK** (no output, exit 0)
