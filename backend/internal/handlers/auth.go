@@ -49,7 +49,12 @@ func Signup(w http.ResponseWriter, r *http.Request) {
 		req.Name, req.Email, hash,
 	)
 	if err != nil {
-		Error(w, http.StatusBadRequest, "could not create user (email may be taken)")
+		msg := err.Error()
+		if strings.Contains(strings.ToLower(msg), "unique") {
+			Error(w, http.StatusConflict, "email already registered")
+			return
+		}
+		Error(w, http.StatusInternalServerError, "could not create user: "+msg)
 		return
 	}
 	id, _ := res.LastInsertId()
