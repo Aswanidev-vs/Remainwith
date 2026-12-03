@@ -40,7 +40,9 @@ func main() {
 	limiter := rlmw.NewRateLimiter(5, 20) // 5 req/s, burst 20
 	r.Use(limiter.Middleware(func(req *http.Request) string {
 		ip := req.Header.Get("CF-Connecting-IP")
-		if ip == "" { ip = req.RemoteAddr }
+		if ip == "" {
+			ip = req.RemoteAddr
+		}
 		return ip
 	}))
 
@@ -75,6 +77,10 @@ func main() {
 		r.Use(appmw.RequireAuth)
 		r.Post("/create", handlers.CreateCall)
 		r.Post("/join", handlers.JoinCall)
+		r.Get("/{id}", handlers.GetCall)
+		r.Post("/{id}/signal", handlers.PostCallSignal)
+		r.Get("/{id}/signals", handlers.ListCallSignals)
+		r.Post("/{id}/end", handlers.EndCall)
 	})
 
 	r.Route("/api/uploads", func(r chi.Router) {

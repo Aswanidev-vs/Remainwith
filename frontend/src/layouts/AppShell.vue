@@ -41,6 +41,7 @@ async function handleLogout() {
           <RouterLink to="/dashboard">Dashboard</RouterLink>
           <RouterLink to="/journal">Journal</RouterLink>
           <RouterLink to="/groups">Groups</RouterLink>
+          <RouterLink to="/call">Calls</RouterLink>
           <RouterLink to="/settings">Settings</RouterLink>
         </nav>
 
@@ -77,6 +78,7 @@ async function handleLogout() {
           <RouterLink to="/dashboard">Dashboard</RouterLink>
           <RouterLink to="/journal">Journal</RouterLink>
           <RouterLink to="/groups">Groups</RouterLink>
+          <RouterLink to="/call">Calls</RouterLink>
           <RouterLink to="/settings">Settings</RouterLink>
         </template>
         <div class="mobile-nav__actions">

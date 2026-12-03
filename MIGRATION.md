@@ -176,12 +176,19 @@ Tasks:
 Tasks:
 - [x] Review current Pion implementation/signaling/call lifecycle (from Phase 0 audit)
 - [ ] Integrate Cloudflare Realtime SFU (blocked: account/config)
-- [ ] Implement authenticated call creation/room authorization
-- [ ] Implement participant join/leave/signaling coordination
-- [ ] Implement track discovery/subscription
-- [ ] Implement mic/camera controls/device selection
-- [ ] Implement reconnection/participant state sync/cleanup
-- [ ] Test audio/video across multiple browsers (blocked)
+- [x] Implement authenticated call creation/room authorization (interim 1:1 P2P)
+- [x] Implement participant join/leave/signaling coordination (interim 1:1 P2P via D1)
+- [ ] Implement track discovery/subscription (SFU; N/A for interim P2P)
+- [x] Implement mic/camera controls/device selection (basic mic/camera toggles)
+- [x] Implement reconnection/participant state sync/cleanup (basic polling + end/cleanup)
+- [ ] Test audio/video across multiple browsers (local API verified; browser media test pending)
+
+> Interim implementation: `frontend/src/pages/CallPage.vue` + `/api/calls/*` use direct
+> peer-to-peer WebRTC for one host and one guest, with SDP/ICE signaling stored in D1
+> (`migrations/0004_calls.sql`). This avoids paid SFU setup and works on the free tier.
+> It is not a replacement for Cloudflare Realtime SFU (multi-party, managed TURN).
+> STUN uses `stun.cloudflare.com`; no TURN relay is configured yet, so restrictive
+> NATs may fail to connect.
 
 ### Phase 8 — Mandatory Media End-to-End Encryption
 **Goal:** Genuine media E2EE using SFrame. See `docs/PHASE8_E2EE.md`. **No E2EE claim.**
@@ -237,6 +244,7 @@ Tasks:
 - *2026-12-03*: Full clean-slate rewrite initiated; legacy code preserved in git history. Go remains primary backend language; TypeScript only for minimal Cloudflare adapters if required.
 - *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE. File/object storage defaults to D1 BLOBs on free tier; R2 optional only if dashboard-enabled and large-object storage is needed.
 - *2026-12-03*: workers-go DO pattern requires JS DO class export; Go calls via namespace.Fetch. Accepted as minimal adapter.
+- *2026-12-03*: Interim 1:1 calls use direct WebRTC P2P with D1-backed SDP/ICE signaling instead of an SFU. This ships a free-tier call path now; Cloudflare Realtime SFU remains the target for managed TURN and multi-party calls.
 - *2026-12-03*: Phase 1 local compile verified (js/wasm vet+build). Deployed runtime verification blocked by missing Cloudflare credentials.
 - *2026-12-03*: Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, acct 2624a6dfe6248365c25ad85f4a9e692a). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created and `migrations/0001_init.sql` applied remotely. Pages project `remainwith` created. R2 bucket creation blocked by dashboard enablement (code 10042); R2 bindings kept as placeholders with explicit blocker comments - **R2 not provisioned**. Wrangler configs updated with free-tier guardrails and observability sampling.
 
@@ -248,7 +256,7 @@ Tasks:
 - **Frontend (Phase 3):** `bun run build` OK (vite build succeeded).
 - **Backend (Phase 4):** `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm .` OK (11M); `go test ./internal/ratelimit/...` OK.
 - **Phase 6 (local scaffold):** RoomDO protocol scaffold added (auth token presence check, message validation, per-user rate limit, presence broadcast, /state). Deployed DO/WebSocket/hibernation tests BLOCKED.
-- **Phase 7:** SFU client/server interface stubs added (`frontend/src/services/realtime-sfu.ts`, `backend/internal/handlers/calls.go`); real Cloudflare Realtime SFU integration BLOCKED.
+- **Phase 7 (interim 1:1 P2P):** `POST /api/calls/create`, `POST /api/calls/join`, `GET /api/calls/{id}`, `POST /api/calls/{id}/signal`, `GET /api/calls/{id}/signals`, `POST /api/calls/{id}/end` implemented and locally verified (host/guest join, offer/answer signal exchange, forbidden access -> 403). Remote D1 migration `0004_calls.sql` applied; backend deployed (`c3676b54`). Browser WebRTC media test pending. Cloudflare Realtime SFU integration remains BLOCKED.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
 - **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version efd6451a-17dd-4e71-baee-deb199bf4d72). `GET /api/health` => `{"ok":true,"service":"remainwith-backend"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (custom domain https://remainwith.aswanidev.xyz/) (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated through `0002_files.sql`. File storage is D1-backed (`files` table), not R2. R2 dashboard enablement (code 10042) is optional.
