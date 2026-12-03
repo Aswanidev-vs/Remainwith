@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import BrandMark from '../components/BrandMark.vue'
 import ThemeToggle from '../components/ThemeToggle.vue'
 import { useAuthStore } from '../stores/auth'
 
@@ -32,7 +33,7 @@ async function handleLogout() {
     <header class="app-header">
       <div class="container app-header__inner">
         <RouterLink class="brand" to="/" aria-label="Remainwith home">
-          <img src="/logo-mark.png" alt="" class="brand__mark" width="32" height="32" decoding="async" />
+          <BrandMark />
           <span>Remainwith</span>
         </RouterLink>
 
