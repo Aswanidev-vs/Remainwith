@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../layouts/AppShell.vue'
 import { useAuthStore } from '../stores/auth'
 
@@ -10,10 +10,12 @@ const password = ref('')
 const showPassword = ref(false)
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 async function submit() {
   await auth.signup(name.value, email.value, password.value)
-  router.push('/dashboard')
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+  router.push(redirect)
 }
 </script>
 

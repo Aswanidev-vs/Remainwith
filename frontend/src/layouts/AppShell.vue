@@ -37,7 +37,7 @@ async function handleLogout() {
           <span>Remainwith</span>
         </RouterLink>
 
-        <nav class="app-nav app-nav--desktop" aria-label="Primary">
+        <nav v-if="auth.user" class="app-nav app-nav--desktop" aria-label="Primary">
           <RouterLink to="/dashboard">Dashboard</RouterLink>
           <RouterLink to="/journal">Journal</RouterLink>
           <RouterLink to="/groups">Groups</RouterLink>
@@ -73,10 +73,12 @@ async function handleLogout() {
       </div>
 
       <nav id="mobile-nav" class="mobile-nav" :class="{ 'is-open': menuOpen }" aria-label="Mobile primary">
-        <RouterLink to="/dashboard">Dashboard</RouterLink>
-        <RouterLink to="/journal">Journal</RouterLink>
-        <RouterLink to="/groups">Groups</RouterLink>
-        <RouterLink to="/settings">Settings</RouterLink>
+        <template v-if="auth.user">
+          <RouterLink to="/dashboard">Dashboard</RouterLink>
+          <RouterLink to="/journal">Journal</RouterLink>
+          <RouterLink to="/groups">Groups</RouterLink>
+          <RouterLink to="/settings">Settings</RouterLink>
+        </template>
         <div class="mobile-nav__actions">
           <template v-if="auth.user">
             <div class="muted" style="font-size:var(--text-sm);padding:0.25rem 0;">Signed in as {{ auth.user.name }}</div>
