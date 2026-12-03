@@ -9,6 +9,7 @@ const router = createRouter({
     { path: '/dashboard', name: 'dashboard', component: () => import('../pages/DashboardPage.vue'), meta: { requiresAuth: true } },
     { path: '/journal', name: 'journal', component: () => import('../pages/JournalPage.vue'), meta: { requiresAuth: true } },
     { path: '/groups', name: 'groups', component: () => import('../pages/GroupsPage.vue'), meta: { requiresAuth: true } },
+    { path: '/call', name: 'call', component: () => import('../pages/CallPage.vue'), meta: { requiresAuth: true } },
     { path: '/settings', name: 'settings', component: () => import('../pages/SettingsPage.vue'), meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../pages/NotFoundPage.vue') },
   ],

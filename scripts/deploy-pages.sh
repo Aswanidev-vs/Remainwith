@@ -27,5 +27,5 @@ else
   npm run build
 fi
 
-echo "==> Deploying to Cloudflare Pages (project: remainwith)"
-npx wrangler pages deploy dist --project-name remainwith
+echo "==> Deploying to Cloudflare Pages (project: remainwith, production branch: main)"
+npx wrangler pages deploy dist --project-name remainwith --branch main --commit-dirty=true

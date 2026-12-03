@@ -42,8 +42,8 @@ The custom domain is served by Cloudflare Pages. Browser API requests go same-or
 | Backend | Go (primary), Chi router, compiled to WASM (`GOOS=js GOARCH=wasm`) | Runs on Cloudflare Workers via `workers-go`/Wrangler |
 | Database | Cloudflare D1 (SQLite) | Migrations in `migrations/` |
 | File storage | D1-backed `files` table (default) | 2 MiB upload limit; R2 optional if dashboard-enabled |
-| Realtime | Durable Objects + WebSockets (scaffold) | Phase 6/7; deployed runtime verification pending |
-| Calls | Cloudflare Realtime SFU (planned) | Phase 7; access/config pending |
+| Realtime | Durable Objects + WebSockets (scaffold) | Phase 6; deployed runtime verification pending |
+| Calls | 1:1 WebRTC P2P + D1 signaling (interim) | Host/guest rooms; Cloudflare Realtime SFU planned for multi-party/TURN |
 | E2EE | SFrame + MLS (planned) | **Phase 8 — no E2EE claim until mandatory security tests pass** |
 | Email | Resend API (waitlist confirmation) | Best-effort send when configured |
 
@@ -59,6 +59,7 @@ The custom domain is served by Cloudflare Pages. Browser API requests go same-or
 | `/dashboard` | User dashboard | Private |
 | `/journal` | Journal | Private |
 | `/groups` | Groups | Private |
+| `/call` | 1:1 video call lobby/room | Private |
 | `/settings` | Settings | Private |
 | `*` | 404 | Public |
 
@@ -76,7 +77,11 @@ Private routes are guarded in the Vue router; unauthenticated users are redirect
 | GET | `/api/auth/me` | Current user (auth required) |
 | GET/POST/PUT/DELETE | `/api/journals/*` | Journal CRUD (auth required) |
 | GET/POST | `/api/groups/*` | Groups/messages (auth required) |
-| POST | `/api/calls/create`, `/api/calls/join` | Call scaffolding (auth required) |
+| POST | `/api/calls/create`, `/api/calls/join` | Create/join 1:1 call rooms (auth required) |
+| GET | `/api/calls/{id}` | Call state/peer status (auth required) |
+| POST | `/api/calls/{id}/signal` | Store WebRTC offer/answer/ICE (auth required) |
+| GET | `/api/calls/{id}/signals?after=ID` | Poll peer signals (auth required) |
+| POST | `/api/calls/{id}/end` | End call and clear signals (auth required) |
 | POST/GET | `/api/uploads/*`, `/api/files/*` | D1-backed file storage (auth required) |
 | GET | `/api/ws` | WebSocket scaffold (501 until DO adapter complete) |
 
@@ -208,13 +213,14 @@ npx wrangler pages deploy dist --project-name remainwith --branch main --commit-
 - **Auth**: JWT in `HttpOnly` cookie (`auth_token`), `SameSite=Strict`. Signup/login currently set `Secure=false` in code (tracked in audit issue #29; deployment should enforce HTTPS).
 - **CORS**: Backend reflects request Origin and allows credentials; same-origin deployment via Pages Function proxy is preferred.
 - **Rate limiting**: Basic per-isolate in-memory limiter in backend (deployment-dependent effectiveness; see audit #34).
+- **Calls**: signaling (SDP/ICE) is stored in D1 and polled; media is direct peer-to-peer WebRTC. No TURN relay or E2EE yet.
 - **E2EE**: No production E2EE claim. Phase 8 prototype tests exist, but mandatory SFrame/MLS + real WebRTC/CF SFU security tests are not complete.
 - **Security audit**: Source-first audit run `remainwith-run-1` completed; findings tracked as GitHub issues [#29-#41](https://github.com/Aswanidev-vs/Remainwith/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity). 3 confirmed low, 10 needs validation.
 
 ## Known Blockers / Follow-ups
 
 - **R2**: Cloudflare dashboard enablement blocked (code `10042`). D1-backed file storage is the default; R2 is optional.
-- **Realtime SFU**: Cloudflare Realtime SFU access/config needed for Phase 7 production calls.
+- **Calls**: interim 1:1 P2P WebRTC works via D1 signaling; no TURN relay yet, so restrictive NATs may fail. Cloudflare Realtime SFU access/config still needed for managed TURN and multi-party calls.
 - **E2EE**: Vetted RFC 9605 SFrame + MLS implementation and real WebRTC/CF SFU test environment required before any E2EE claim.
 - **DO/WebSocket runtime**: Deployed Durable Object/WebSocket runtime verification pending.
 - **Production cutover**: DNS/secrets/data migration and cutover checklist pending (Phase 10).
