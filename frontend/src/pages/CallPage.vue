@@ -48,6 +48,8 @@ let pendingIce: RTCIceCandidateInit[] = []
 const statusText = computed(() => {
   if (!call.value) return ''
   if (pcState.value === 'connected') return 'Connected'
+  if (pcState.value === 'failed') return 'Connection failed'
+  if (pcState.value === 'disconnected') return 'Reconnecting…'
   if (call.value.role === 'host') {
     return call.value.peer_joined ? 'Connecting…' : 'Waiting for someone to join'
   }
@@ -203,8 +205,12 @@ async function poll() {
       `/api/calls/${call.value.id}/signals?after=${lastSignalId}`,
     )
     for (const sig of res.signals) {
+      try {
+        await applySignal(sig)
+      } catch {
+        // Skip a malformed signal rather than blocking every later poll.
+      }
       if (sig.id > lastSignalId) lastSignalId = sig.id
-      await applySignal(sig)
     }
   } catch (e: any) {
     const msg = e?.message ?? ''
