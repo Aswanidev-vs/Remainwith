@@ -18,16 +18,37 @@ async function submit() {
 
 <template>
   <AppShell>
-    <div class="card stack" style="max-width:480px; margin:0 auto;">
-      <h1 style="margin:0">Create account</h1>
-      <p v-if="auth.error" style="color:var(--danger); margin:0">{{ auth.error }}</p>
-      <form class="stack" @submit.prevent="submit">
-        <div><label>Name</label><input v-model="name" required autocomplete="name" /></div>
-        <div><label>Email</label><input v-model="email" type="email" required autocomplete="email" /></div>
-        <div><label>Password</label><input v-model="password" type="password" required autocomplete="new-password" minlength="8" /></div>
-        <button class="btn btn-primary" type="submit" :disabled="auth.loading">{{ auth.loading ? 'Creating...' : 'Create account' }}</button>
-      </form>
-      <p class="muted" style="margin:0">Have an account? <RouterLink to="/login">Sign in</RouterLink></p>
+    <div class="auth-page">
+      <div class="auth-card">
+        <p class="eyebrow" style="margin-bottom:var(--space-3)">Get started</p>
+        <h1 class="auth-card__title">Create your account</h1>
+        <p class="auth-card__lead">A calmer place for conversations, rooms, and calls is taking shape.</p>
+
+        <p v-if="auth.error" class="form-error" role="alert" style="margin-bottom:var(--space-4)">{{ auth.error }}</p>
+
+        <form class="stack" @submit.prevent="submit" novalidate>
+          <div class="field">
+            <label for="signup-name">Name</label>
+            <input id="signup-name" v-model="name" type="text" autocomplete="name" required placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" v-model="email" type="email" autocomplete="email" required inputmode="email" placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <input id="signup-password" v-model="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
+            <p class="field-hint">Use at least 8 characters.</p>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" :disabled="auth.loading">
+            {{ auth.loading ? 'Creating account…' : 'Create account' }}
+          </button>
+        </form>
+
+        <p class="auth-card__footer">
+          Already have an account? <RouterLink to="/login">Sign in</RouterLink>
+        </p>
+      </div>
     </div>
   </AppShell>
 </template>

@@ -17,15 +17,32 @@ async function submit() {
 
 <template>
   <AppShell>
-    <div class="card stack" style="max-width:480px; margin:0 auto;">
-      <h1 style="margin:0">Sign in</h1>
-      <p v-if="auth.error" style="color:var(--danger); margin:0">{{ auth.error }}</p>
-      <form class="stack" @submit.prevent="submit">
-        <div><label>Email</label><input v-model="email" type="email" required autocomplete="email" /></div>
-        <div><label>Password</label><input v-model="password" type="password" required autocomplete="current-password" /></div>
-        <button class="btn btn-primary" type="submit" :disabled="auth.loading">{{ auth.loading ? 'Signing in...' : 'Sign in' }}</button>
-      </form>
-      <p class="muted" style="margin:0">No account? <RouterLink to="/signup">Create one</RouterLink></p>
+    <div class="auth-page">
+      <div class="auth-card">
+        <p class="eyebrow" style="margin-bottom:var(--space-3)">Welcome back</p>
+        <h1 class="auth-card__title">Sign in</h1>
+        <p class="auth-card__lead">Return to your conversations and rooms.</p>
+
+        <p v-if="auth.error" class="form-error" role="alert" style="margin-bottom:var(--space-4)">{{ auth.error }}</p>
+
+        <form class="stack" @submit.prevent="submit" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" v-model="email" type="email" autocomplete="email" required inputmode="email" placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" v-model="password" type="password" autocomplete="current-password" required placeholder="Your password" />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" :disabled="auth.loading">
+            {{ auth.loading ? 'Signing in…' : 'Sign in' }}
+          </button>
+        </form>
+
+        <p class="auth-card__footer">
+          No account? <RouterLink to="/signup">Create one</RouterLink>
+        </p>
+      </div>
     </div>
   </AppShell>
 </template>
