@@ -1,77 +1,239 @@
-# Remainwith
+<p align="center">
+  <img src="./logo.png" alt="Remainwith logo" width="140" />
+</p>
 
-A calm, privacy-focused place for conversations, shared rooms, and calls - being rebuilt as a Cloudflare-first app.
+<h1 align="center">Remainwith</h1>
 
-- **Live site**: https://remainwith.aswanidev.xyz/
-- **Migration tracker**: [`MIGRATION.md`](./MIGRATION.md)
+<p align="center">
+  A calm, privacy-focused place for conversations, shared rooms, and calls.
+</p>
+
+<p align="center">
+  <a href="https://remainwith.aswanidev.xyz/">Live site</a> ·
+  <a href="./MIGRATION.md">Migration tracker</a> ·
+  <a href="./docs/INFRASTRUCTURE.md">Infrastructure</a> ·
+  <a href="https://github.com/Aswanidev-vs/Remainwith/issues">Issues</a>
+</p>
+
+---
+
+## Overview
+
+Remainwith is being rewritten as a **Cloudflare-first** application. The v3 rewrite replaces the legacy stack with a Vue 3 frontend, a Go/WASM backend running on Cloudflare Workers, D1 for data, and Durable Objects/Realtime scaffolding for real-time features.
+
+> **Status:** Active v3 rewrite. Legacy implementation is preserved in git history. See [`MIGRATION.md`](./MIGRATION.md) for phase-by-phase progress, blockers, and verification notes.
+
+## Live Deployment
+
+| Component | URL / Resource |
+|---|---|
+| Frontend (custom domain) | https://remainwith.aswanidev.xyz/ |
+| Frontend (Pages) | https://remainwith.pages.dev (project: `remainwith`) |
+| Backend Worker | https://remainwith-backend.resonant-uncharted28.workers.dev |
+| D1 database | `remainwith-dev` (`1b4a435a-4c4e-46a9-8219-5a2799b078e0`) |
+
+The custom domain is served by Cloudflare Pages. Browser API requests go same-origin to `/api/*`; a Pages Function proxy (`frontend/functions/api/[[path]].ts`) forwards them to the backend Worker. This keeps auth cookies same-origin.
 
 ## Architecture
 
-| Layer | Stack |
-|---|---|
-| Frontend | Vue 3 + TypeScript + Bun + Vite (Cloudflare Pages) |
-| Backend | Go (primary) compiled to WebAssembly on Cloudflare Workers, Chi router |
-| Data | Cloudflare D1 (SQLite) |
-| Files | D1-backed file storage by default (`files` table, 2 MiB limit); R2 optional when dashboard-enabled |
-| Realtime | Durable Objects + WebSockets; Cloudflare Realtime SFU for calls (Phase 7) |
-| E2EE | SFrame/MLS planned (Phase 8) — **not claimed complete until security tests pass** |
+| Layer | Technology | Notes |
+|---|---|---|
+| Frontend | Vue 3, TypeScript, Vite, Bun, Vue Router, Pinia | Deployed to Cloudflare Pages |
+| Backend | Go (primary), Chi router, compiled to WASM (`GOOS=js GOARCH=wasm`) | Runs on Cloudflare Workers via `workers-go`/Wrangler |
+| Database | Cloudflare D1 (SQLite) | Migrations in `migrations/` |
+| File storage | D1-backed `files` table (default) | 2 MiB upload limit; R2 optional if dashboard-enabled |
+| Realtime | Durable Objects + WebSockets (scaffold) | Phase 6/7; deployed runtime verification pending |
+| Calls | Cloudflare Realtime SFU (planned) | Phase 7; access/config pending |
+| E2EE | SFrame + MLS (planned) | **Phase 8 — no E2EE claim until mandatory security tests pass** |
+| Email | Resend API (waitlist confirmation) | Best-effort send when configured |
+
+## Key Features / Routes
+
+### Frontend routes
+
+| Path | Purpose | Auth |
+|---|---|---|
+| `/` | Landing / home | Public |
+| `/login` | Sign in | Public |
+| `/signup` | Create account | Public |
+| `/dashboard` | User dashboard | Private |
+| `/journal` | Journal | Private |
+| `/groups` | Groups | Private |
+| `/settings` | Settings | Private |
+| `*` | 404 | Public |
+
+Private routes are guarded in the Vue router; unauthenticated users are redirected to login with a `redirect` query param.
+
+### Backend API (main routes)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/waitlist` | Join waitlist + send confirmation email (best-effort) |
+| POST | `/api/auth/signup` | Create account |
+| POST | `/api/auth/login` | Login |
+| POST | `/api/auth/logout` | Logout |
+| GET | `/api/auth/me` | Current user (auth required) |
+| GET/POST/PUT/DELETE | `/api/journals/*` | Journal CRUD (auth required) |
+| GET/POST | `/api/groups/*` | Groups/messages (auth required) |
+| POST | `/api/calls/create`, `/api/calls/join` | Call scaffolding (auth required) |
+| POST/GET | `/api/uploads/*`, `/api/files/*` | D1-backed file storage (auth required) |
+| GET | `/api/ws` | WebSocket scaffold (501 until DO adapter complete) |
 
 ## Repository Structure
 
 ```text
-frontend/      # Vue 3 + TS + Bun app
-backend/       # Go Worker API, auth, handlers, middleware
-workers/       # workers-go PoC / Cloudflare bindings experiments
-migrations/    # D1 SQL migrations
-docs/          # audit, architecture, deployment, migration reports
-scripts/       # dev/deploy/migration helpers
-.github/       # CI/CD workflows
+.
+├── .github/workflows/      # CI/CD (deploy to Cloudflare)
+├── backend/                # Go Worker API (Chi, handlers, middleware, auth, db)
+│   ├── internal/
+│   ├── build/              # WASM build output (app.wasm)
+│   ├── wrangler.jsonc      # Worker config
+│   └── worker.mjs          # Worker entry
+├── docs/                   # Audit, infrastructure, landing blueprint, migration notes
+├── e2ee/                   # Phase 8 prototype harness (not production E2EE claim)
+├── frontend/               # Vue 3 + TS + Vite app
+│   ├── functions/api/      # Pages Function proxy for /api/* -> backend Worker
+│   ├── public/             # Static assets, icons, manifest
+│   └── src/                # Pages, components, services, stores, router
+├── migrations/             # D1 SQL migrations
+├── scripts/                # Dev/deploy/migration helpers
+├── workers/                # workers-go PoC / DO/WebSocket experiments
+├── MIGRATION.md            # Phase tracker, decisions, blockers, verification
+└── README.md
 ```
 
 ## Local Development
 
 ### Prerequisites
-- [Bun](https://bun.sh/)
-- [Go](https://go.dev/) (for backend/WASM)
-- [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (`npm i -g wrangler`)
 
-### Frontend
+- [Bun](https://bun.sh/) (frontend)
+- [Go](https://go.dev/) 1.22+ (backend/WASM)
+- [Node.js](https://nodejs.org/) + [Wrangler](https://developers.cloudflare.com/workers/wrangler/) v4
+
+### 1) Frontend
+
 ```bash
 cd frontend
 bun install
 bun run dev
 ```
 
-### Backend (Worker)
+The frontend defaults to same-origin `/api`. For local dev against a different backend, set `VITE_API_BASE` (e.g. in `.env.local`).
+
+### 2) Backend Worker
+
 ```bash
 cd backend
-cp .dev.vars.example .dev.vars  # set JWT_SECRET, RESEND_* as needed
+cp .dev.vars.example .dev.vars
+# Edit .dev.vars: set JWT_SECRET, and optionally RESEND_API_KEY/RESEND_FROM
 npm install
 npm run dev
 ```
 
-### D1 migrations
+`backend/.dev.vars.example`:
+
+```env
+JWT_SECRET=replace-with-32-byte-hex
+APP_ENV=development
+RESEND_API_KEY=re_your_resend_api_key
+RESEND_FROM=Remainwith <onboarding@resend.dev>
+```
+
+### 3) D1 migrations
+
 ```bash
 cd backend
+# Local
 npx wrangler d1 migrations apply remainwith-dev --local
-# remote:
+
+# Remote
 npx wrangler d1 migrations apply remainwith-dev --remote
+```
+
+### 4) Build checks
+
+```bash
+# Backend WASM
+cd backend
+GOOS=js GOARCH=wasm go vet ./...
+GOOS=js GOARCH=wasm go build -o build/app.wasm .
+
+# Frontend
+cd frontend
+bun run typecheck
+bun run build
 ```
 
 ## Deployment
 
-GitHub Actions deploys on push to `main` (`.github/workflows/deploy.yml`): applies remote D1 migrations, deploys the backend Worker, builds and deploys the frontend to Cloudflare Pages.
+### CI/CD (GitHub Actions)
 
-Required repo secrets:
-- `CLOUDFLARE_API_TOKEN` (Account: D1 Edit, Workers Scripts Edit, Cloudflare Pages Edit)
-- `CLOUDFLARE_ACCOUNT_ID`
+Workflow: `.github/workflows/deploy.yml`
 
-Optional repo variable:
-- `VITE_API_BASE` (set only if frontend/API are not same-origin)
+- **Triggers**: push to `main`, or manual `workflow_dispatch`
+- **Steps**: apply remote D1 migrations → deploy backend Worker → build frontend → deploy Pages
+
+### Required GitHub repo secrets
+
+| Secret | Purpose |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with Account: D1 Edit, Workers Scripts Edit, Cloudflare Pages Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+
+### Optional GitHub repo variable
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_BASE` | Override API base URL. Leave unset for same-origin custom domain (`/api` proxied by Pages Function). |
+
+### Manual deploy
+
+```bash
+# Backend
+cd backend
+npm install
+npx wrangler d1 migrations apply remainwith-dev --remote
+npx wrangler deploy
+
+# Frontend
+cd frontend
+bun install
+bun run build
+npx wrangler pages deploy dist --project-name remainwith --branch main --commit-dirty=true
+```
+
+## Security Notes
+
+- **Auth**: JWT in `HttpOnly` cookie (`auth_token`), `SameSite=Strict`. Signup/login currently set `Secure=false` in code (tracked in audit issue #29; deployment should enforce HTTPS).
+- **CORS**: Backend reflects request Origin and allows credentials; same-origin deployment via Pages Function proxy is preferred.
+- **Rate limiting**: Basic per-isolate in-memory limiter in backend (deployment-dependent effectiveness; see audit #34).
+- **E2EE**: No production E2EE claim. Phase 8 prototype tests exist, but mandatory SFrame/MLS + real WebRTC/CF SFU security tests are not complete.
+- **Security audit**: Source-first audit run `remainwith-run-1` completed; findings tracked as GitHub issues [#29-#41](https://github.com/Aswanidev-vs/Remainwith/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity). 3 confirmed low, 10 needs validation.
+
+## Known Blockers / Follow-ups
+
+- **R2**: Cloudflare dashboard enablement blocked (code `10042`). D1-backed file storage is the default; R2 is optional.
+- **Realtime SFU**: Cloudflare Realtime SFU access/config needed for Phase 7 production calls.
+- **E2EE**: Vetted RFC 9605 SFrame + MLS implementation and real WebRTC/CF SFU test environment required before any E2EE claim.
+- **DO/WebSocket runtime**: Deployed Durable Object/WebSocket runtime verification pending.
+- **Production cutover**: DNS/secrets/data migration and cutover checklist pending (Phase 10).
+- **Security triage**: Address/validate audit issues #29-#41.
 
 ## Project Rules
 
 - No paid Cloudflare services without explicit approval.
 - Do not claim media E2EE before Phase 8 security tests pass.
-- Keep Go as primary backend language; TypeScript only for minimal adapters where required.
-- Track phase progress and blockers in [`MIGRATION.md`](./MIGRATION.md).
+- Keep Go as the primary backend language; use TypeScript only for minimal adapters where required.
+- Track phase progress, decisions, and blockers in [`MIGRATION.md`](./MIGRATION.md).
+
+## Documentation
+
+- [`MIGRATION.md`](./MIGRATION.md) - phase tracker, decisions, blockers, verification
+- [`docs/INFRASTRUCTURE.md`](./docs/INFRASTRUCTURE.md) - Cloudflare resources/bindings
+- [`docs/PROJECT_AUDIT.md`](./docs/PROJECT_AUDIT.md) - legacy audit from git history
+- [`docs/LANDING_BLUEPRINT.md`](./docs/LANDING_BLUEPRINT.md) - landing page design blueprint
+
+## License
+
+TBD.
