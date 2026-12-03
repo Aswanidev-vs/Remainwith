@@ -200,7 +200,7 @@ npx wrangler deploy
 cd frontend
 bun install
 bun run build
-npx wrangler pages deploy dist --project-name remainwith --branch main --commit-dirty=true
+npx wrangler pages deploy dist --project-name remainwith --branch v3 --commit-dirty=true
 ```
 
 ## Security Notes

@@ -68,4 +68,4 @@ jobs:
 
       - name: Deploy frontend to Cloudflare Pages
         working-directory: frontend
-        run: npx wrangler pages deploy dist --project-name remainwith --branch main --commit-dirty=true
+        run: npx wrangler pages deploy dist --project-name remainwith --branch v3 --commit-dirty=true
