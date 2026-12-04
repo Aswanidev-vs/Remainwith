@@ -3,41 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Remainwith is a quieter way to be together — private conversations, voice and video calls, and shared spaces for the people who matter.">
+  <meta name="description" content="Remainwith is being rebuilt as a quiet place for conversations, shared rooms, and voice or video calls — in active development, with privacy claims only when verified.">
   <meta name="color-scheme" content="light dark">
-  <title>Remainwith — A quieter way to be together</title>
+  <title>Remainwith — A little less noise. A little more connection.</title>
+  <link rel="icon" href="logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script>
-    /* Prevent theme flash: apply stored or system preference before paint */
     (function () {
-      var stored = localStorage.getItem('remainwith-theme');
-      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      var theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', theme);
+      var stored = null;
+      try { stored = localStorage.getItem('rw-theme'); } catch (e) {}
+      var theme = stored === 'dark' || stored === 'light'
+        ? stored
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.className += ' js';
     })();
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ==================== NAV ==================== -->
   <header class="site-header" id="site-header">
     <nav class="nav container" aria-label="Primary">
-      <a class="brand" href="#" aria-label="Remainwith home">
-        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
-          <path d="M3 22.5C7 22.5 9.5 18 13 18C16.5 18 18.5 21 22 21C25.5 21 27 17.5 29 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M3 26C7.5 26 10 23 13.5 23C17 23 19 25 22.5 25C26 25 27.5 23 29 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
-        </svg>
+      <a class="brand" href="#hero" aria-label="Remainwith home">
+        <img class="brand-logo" src="logo.png" alt="" width="36" height="36">
         <span class="brand-wordmark">Remainwith</span>
       </a>
 
-      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-          <path class="nav-toggle-line nav-toggle-line--top" d="M4 7H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          <path class="nav-toggle-line nav-toggle-line--bottom" d="M4 17H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M4 7H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M4 17H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
       </button>
 
@@ -57,162 +56,140 @@
               <path d="M20 14.5A7.5 7.5 0 1 1 9.5 4a6 6 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <a class="btn btn-primary btn-small" href="#get-started">Get started</a>
+          <a class="btn btn-primary btn-small" href="#waitlist">Join the waitlist</a>
         </div>
       </div>
     </nav>
   </header>
 
-  <main id="main-content">
-    <!-- ==================== HERO ==================== -->
-    <section class="hero section" aria-labelledby="hero-title">
+  <main id="main">
+    <section class="section hero" id="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <p class="eyebrow">A communication platform</p>
-          <h1 id="hero-title" class="hero-title">A quieter way to be&nbsp;together.</h1>
-          <p class="hero-sub">Conversations, calls, and shared spaces. Everything you need to stay close, wherever life takes you.</p>
+          <p class="eyebrow">A calmer place to talk</p>
+          <h1 id="hero-title" class="hero-title">A little less noise.<br> A little more connection.</h1>
+          <p class="hero-sub">Remainwith is being rebuilt as a quiet space for conversations, shared rooms, and voice or video calls.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#get-started">Begin a conversation</a>
+            <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
             <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
           </div>
+          <p class="hero-note">In active rebuild. Core communication first; privacy claims only when verified.</p>
         </div>
 
-        <div class="hero-preview reveal" aria-label="Illustrative product interface preview">
+        <div class="hero-preview reveal" role="img" aria-label="Illustrative product preview: a calm conversation called Morning check-in with a few messages, a composer, and voice and video call controls.">
           <div class="preview-window">
             <div class="preview-chrome">
               <span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span>
               <span class="preview-chrome-title">Remainwith</span>
+              <span class="preview-icon-btn" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 3V5M12 19V21M21 12H19M5 12H3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </span>
             </div>
             <div class="preview-body">
-              <!-- Sidebar -->
-              <aside class="preview-sidebar" aria-label="Spaces and conversations">
+              <aside class="preview-sidebar" aria-hidden="true">
                 <div class="preview-sidebar-section">
                   <p class="preview-sidebar-label">Spaces</p>
                   <div class="preview-space-item is-active">
-                    <span class="preview-space-icon" aria-hidden="true">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                    </span>
+                    <span class="preview-space-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+                    <span class="preview-space-name">Morning check-in</span>
+                  </div>
+                  <div class="preview-space-item">
+                    <span class="preview-space-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
                     <span class="preview-space-name">Family</span>
                   </div>
                   <div class="preview-space-item">
-                    <span class="preview-space-icon" aria-hidden="true">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                    </span>
-                    <span class="preview-space-name">Close friends</span>
+                    <span class="preview-space-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+                    <span class="preview-space-name">Design notes</span>
                   </div>
                 </div>
                 <div class="preview-sidebar-section">
                   <p class="preview-sidebar-label">Conversations</p>
                   <div class="preview-convo is-selected">
-                    <span class="preview-avatar" aria-hidden="true">M</span>
+                    <span class="preview-avatar">A</span>
                     <div class="preview-convo-text">
-                      <span class="preview-convo-name">Maya</span>
-                      <span class="preview-convo-snippet">See you Sunday?</span>
+                      <span class="preview-convo-name">Alex</span>
+                      <span class="preview-convo-snippet">See you in ten</span>
                     </div>
                     <span class="preview-convo-time">9:41</span>
                   </div>
                   <div class="preview-convo">
-                    <span class="preview-avatar preview-avatar--sage" aria-hidden="true">J</span>
+                    <span class="preview-avatar preview-avatar--sage">M</span>
                     <div class="preview-convo-text">
-                      <span class="preview-convo-name">Jordan</span>
-                      <span class="preview-convo-snippet">Thanks for calling</span>
+                      <span class="preview-convo-name">Mina</span>
+                      <span class="preview-convo-snippet">Shared the room link</span>
                     </div>
                     <span class="preview-convo-time">Yesterday</span>
-                  </div>
-                  <div class="preview-convo">
-                    <span class="preview-avatar preview-avatar--warm" aria-hidden="true">R</span>
-                    <div class="preview-convo-text">
-                      <span class="preview-convo-name">Room: Sunday plans</span>
-                      <span class="preview-convo-snippet">3 people</span>
-                    </div>
-                    <span class="preview-convo-time">Tue</span>
                   </div>
                 </div>
               </aside>
 
-              <!-- Main conversation -->
               <div class="preview-main">
                 <div class="preview-main-header">
                   <div class="preview-main-person">
-                    <span class="preview-avatar" aria-hidden="true">M</span>
+                    <span class="preview-avatar" aria-hidden="true">A</span>
                     <div>
-                      <p class="preview-main-name">Maya</p>
-                      <p class="preview-main-status"><span class="presence-dot" aria-hidden="true"></span>Present now</p>
+                      <p class="preview-main-name">Morning check-in</p>
+                      <p class="preview-main-status"><span class="presence-dot" aria-hidden="true"></span>3 people · quiet room</p>
                     </div>
                   </div>
                   <div class="preview-main-actions" aria-hidden="true">
-                    <span class="preview-icon-btn">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v2a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07A19.5 19.5 0 0 1 5.07 11.7 19.86 19.86 0 0 1 2 3.09 2 2 0 0 1 3.98 1h2a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L7.4 8.6a16 16 0 0 0 8 8l.85-.85a2 2 0 0 1 2.11-.45c.94.35 1.92.59 2.92.72A2 2 0 0 1 23 18l-1 .92Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                    <span class="preview-icon-btn">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
-                    </span>
+                    <span class="preview-icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v2a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07A19.5 19.5 0 0 1 5.07 11.7 19.86 19.86 0 0 1 2 3.09 2 2 0 0 1 3.98 1h2a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L7.4 8.6a16 16 0 0 0 8 8l.85-.85a2 2 0 0 1 2.11-.45c.94.35 1.92.59 2.92.72A2 2 0 0 1 23 18l-1 .92Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="preview-icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg></span>
+                    <span class="preview-icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg></span>
                   </div>
                 </div>
 
-                <div class="preview-messages" aria-label="Sample conversation">
+                <div class="preview-messages">
                   <p class="preview-day">Today</p>
                   <div class="preview-msg preview-msg--in">
-                    <p>I found that photo from the lake. The light was so quiet that morning.</p>
-                    <span class="preview-msg-time">9:24 AM</span>
+                    <p>Made tea and opened the windows. No rush today.</p>
+                    <span class="preview-msg-time">Alex · 9:12 AM</span>
                   </div>
                   <div class="preview-msg preview-msg--out">
-                    <p>I remember. We barely said a word, and it still felt like everything.</p>
-                    <span class="preview-msg-time">9:36 AM</span>
+                    <p>That sounds peaceful. I'll join in ten.</p>
+                    <span class="preview-msg-time">9:14 AM</span>
                   </div>
                   <div class="preview-msg preview-msg--in">
-                    <p>Can we do a call Sunday? I'd love to catch up properly.</p>
-                    <span class="preview-msg-time">9:41 AM</span>
-                  </div>
-                  <div class="preview-msg preview-msg--out preview-msg--draft">
-                    <p>Sunday works. I'll bring tea and time.</p>
-                    <span class="preview-msg-time">Typing…</span>
+                    <p>I dropped the link to the shared room below.</p>
+                    <span class="preview-msg-time">Mina · 9:15 AM</span>
                   </div>
                 </div>
 
                 <div class="preview-composer">
                   <span class="preview-composer-field">Write a message…</span>
-                  <span class="preview-send" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </span>
+                  <span class="preview-send" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 </div>
               </div>
             </div>
           </div>
-          <p class="preview-caption">Illustrative interface</p>
+          <p class="preview-caption">Illustrative product preview — interface direction, not final shipped UI</p>
         </div>
       </div>
 
       <div class="hero-contour" aria-hidden="true">
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 95C120 95 180 60 300 58C420 56 480 88 600 86C720 84 780 45 920 42C1060 39 1140 72 1260 74C1380 76 1410 68 1440 65" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M0 110C140 110 200 82 320 80C440 78 500 102 620 100C740 98 820 70 960 68C1100 66 1160 90 1280 92C1400 94 1420 88 1440 86" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+          <path d="M0 94 C 120 94, 180 68, 280 56 C 380 44, 450 30, 560 34 C 670 38, 740 62, 820 66 C 900 70, 980 52, 1060 46 C 1140 40, 1210 50, 1320 58 C 1390 63, 1420 68, 1440 68" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <path d="M0 108 C 140 108, 210 84, 330 76 C 450 68, 520 90, 640 94 C 760 98, 840 74, 980 70 C 1120 66, 1190 88, 1310 92 C 1400 95, 1420 90, 1440 88" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
         </svg>
       </div>
     </section>
 
-    <!-- ==================== FEATURES ==================== -->
-    <section class="section" id="features" aria-labelledby="features-title">
+    <section class="section section--alt" id="features" aria-labelledby="features-title">
       <div class="container">
         <div class="section-intro reveal">
-          <p class="eyebrow">Features</p>
-          <h2 id="features-title" class="section-title">Built for the conversations that&nbsp;matter.</h2>
-          <p class="section-lead">Simple tools for staying close — without asking for more attention than you want to give.</p>
+          <p class="eyebrow">What Remainwith is for</p>
+          <h2 id="features-title" class="section-title">Space for the conversations that matter.</h2>
+          <p class="section-lead">Three quiet ways to stay close — messages, shared rooms, and calls — being rebuilt with care in the open.</p>
         </div>
 
-        <!-- Feature 1: Conversations -->
         <article class="feature-row reveal">
           <div class="feature-copy">
-            <p class="feature-kicker">
-              <svg class="feature-kicker-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Conversations
-            </p>
-            <h3 class="feature-title">Every conversation has a&nbsp;place.</h3>
-            <p class="feature-body">Private messages, thoughtfully kept. Reach out when it matters, pick up where you left off, and keep the people you care about close — without the noise of everything else.</p>
+            <p class="feature-kicker">Conversations</p>
+            <h3 class="feature-title">Talk without the noise.</h3>
+            <p class="feature-body">A clear, calm space for everyday messages. Read, reply, and return without fighting an endless feed.</p>
             <ul class="feature-points">
-              <li><span class="point-mark" aria-hidden="true"></span>Private one-to-one conversations</li>
-              <li><span class="point-mark" aria-hidden="true"></span>Clear, calm message history</li>
-              <li><span class="point-mark" aria-hidden="true"></span>Share when you're ready</li>
+              <li><span class="point-mark" aria-hidden="true"></span>Private by default, between two people</li>
+              <li><span class="point-mark" aria-hidden="true"></span>A history you can return to</li>
             </ul>
           </div>
           <div class="feature-visual">
@@ -220,143 +197,71 @@
               <div class="mock-messages-header">
                 <div class="mock-person">
                   <span class="mock-avatar" aria-hidden="true">E</span>
-                  <div>
-                    <p class="mock-name">Elena</p>
-                    <p class="mock-meta">Private conversation</p>
-                  </div>
+                  <div><p class="mock-name">Elena</p><p class="mock-meta">Private conversation</p></div>
                 </div>
               </div>
               <div class="mock-messages-body">
-                <div class="mock-bubble mock-bubble--in">
-                  <p>Made it home. The train was quiet for once.</p>
-                  <span class="mock-time">6:12 PM</span>
-                </div>
-                <div class="mock-bubble mock-bubble--out">
-                  <p>Glad you're back safe. Rest tonight — we can talk tomorrow.</p>
-                  <span class="mock-time">6:15 PM</span>
-                </div>
-                <div class="mock-bubble mock-bubble--in">
-                  <p>That sounds good. Thank you for checking in.</p>
-                  <span class="mock-time">6:16 PM</span>
-                </div>
+                <div class="mock-bubble mock-bubble--in"><p>Made it home. The train was quiet for once.</p><span class="mock-time">6:12 PM</span></div>
+                <div class="mock-bubble mock-bubble--out"><p>Glad you're back safe. Rest tonight — we can talk tomorrow.</p><span class="mock-time">6:15 PM</span></div>
+                <div class="mock-bubble mock-bubble--in"><p>That sounds good. Thank you for checking in.</p><span class="mock-time">6:16 PM</span></div>
               </div>
-              <div class="mock-composer">
-                <span class="mock-composer-input">Write a message…</span>
-                <span class="mock-composer-send" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-              </div>
+              <div class="mock-composer"><span class="mock-composer-input">Write a message…</span><span class="mock-composer-send" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
             </div>
           </div>
         </article>
 
-        <!-- Feature 2: Voice and Video -->
         <article class="feature-row feature-row--reverse reveal">
           <div class="feature-copy">
-            <p class="feature-kicker">
-              <svg class="feature-kicker-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
-              Voice &amp; video
-            </p>
-            <h3 class="feature-title">Sometimes, hearing a voice is&nbsp;enough.</h3>
-            <p class="feature-body">When words on a screen aren't quite enough, start a call. Voice and video are there when you need to feel closer — simple, clear, and just a tap away.</p>
+            <p class="feature-kicker">Shared rooms</p>
+            <h3 class="feature-title">Gather in rooms that feel intentional.</h3>
+            <p class="feature-body">Create spaces for small groups, ongoing check-ins, or shared moments. Rooms are meant to feel welcoming, not overwhelming.</p>
             <ul class="feature-points">
-              <li><span class="point-mark" aria-hidden="true"></span>Voice and video calls when text isn't enough</li>
-              <li><span class="point-mark" aria-hidden="true"></span>Simple controls that stay out of the way</li>
-              <li><span class="point-mark" aria-hidden="true"></span>Made for everyday connection</li>
-            </ul>
-          </div>
-          <div class="feature-visual">
-            <div class="mock-card mock-call" aria-label="Illustrative video call interface">
-              <div class="mock-call-header">
-                <div>
-                  <p class="mock-call-title">Evening catch-up</p>
-                  <p class="mock-meta">Voice call · 12:34</p>
-                </div>
-                <span class="mock-call-badge">2 people</span>
-              </div>
-              <div class="mock-call-grid">
-                <div class="mock-call-tile">
-                  <div class="mock-call-avatar" aria-hidden="true">M</div>
-                  <p class="mock-call-name">Maya</p>
-                  <span class="mock-call-speaking">Speaking</span>
-                </div>
-                <div class="mock-call-tile mock-call-tile--self">
-                  <div class="mock-call-avatar mock-call-avatar--self" aria-hidden="true">You</div>
-                  <p class="mock-call-name">You</p>
-                  <span class="mock-call-muted">Mic on</span>
-                </div>
-              </div>
-              <div class="mock-call-controls" aria-hidden="true">
-                <span class="mock-control">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 1 0 6 0V5a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="1.5"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                </span>
-                <span class="mock-control">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
-                </span>
-                <span class="mock-control mock-control--end">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v2a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07A19.5 19.5 0 0 1 5.07 11.7 19.86 19.86 0 0 1 2 3.09 2 2 0 0 1 3.98 1h2a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L7.4 8.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Feature 3: Shared Rooms -->
-        <article class="feature-row reveal">
-          <div class="feature-copy">
-            <p class="feature-kicker">
-              <svg class="feature-kicker-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              Shared rooms
-            </p>
-            <h3 class="feature-title">Make room for&nbsp;everyone.</h3>
-            <p class="feature-body">Some conversations are better together. Create shared spaces for family, friends, or the people you meet along the way — a place where everyone belongs.</p>
-            <ul class="feature-points">
-              <li><span class="point-mark" aria-hidden="true"></span>Shared spaces for groups that matter</li>
-              <li><span class="point-mark" aria-hidden="true"></span>Room-based conversations, kept together</li>
-              <li><span class="point-mark" aria-hidden="true"></span>A calm place to gather</li>
+              <li><span class="point-mark" aria-hidden="true"></span>Rooms for families and close friends</li>
+              <li><span class="point-mark" aria-hidden="true"></span>One thread everyone can keep up with</li>
             </ul>
           </div>
           <div class="feature-visual">
             <div class="mock-card mock-room" aria-label="Illustrative shared room interface">
               <div class="mock-room-header">
-                <div>
-                  <p class="mock-call-title">Sunday plans</p>
-                  <p class="mock-meta">Shared room · 4 members</p>
-                </div>
+                <div><p class="mock-call-title">Sunday plans</p><p class="mock-meta">Shared room · 4 members</p></div>
                 <div class="mock-room-members" aria-hidden="true">
-                  <span class="mock-member-dot">M</span>
-                  <span class="mock-member-dot mock-member-dot--sage">J</span>
-                  <span class="mock-member-dot mock-member-dot--warm">A</span>
+                  <span class="mock-member-dot">A</span><span class="mock-member-dot mock-member-dot--sage">M</span><span class="mock-member-dot mock-member-dot--warm">J</span>
                 </div>
               </div>
               <div class="mock-room-body">
-                <div class="mock-room-msg">
-                  <span class="mock-room-avatar" aria-hidden="true">A</span>
-                  <div class="mock-room-content">
-                    <p class="mock-room-name">Alex <span class="mock-room-time">10:02 AM</span></p>
-                    <p class="mock-room-text">Morning walk by the water, then coffee?</p>
-                  </div>
-                </div>
-                <div class="mock-room-msg">
-                  <span class="mock-room-avatar mock-room-avatar--sage" aria-hidden="true">J</span>
-                  <div class="mock-room-content">
-                    <p class="mock-room-name">Jordan <span class="mock-room-time">10:08 AM</span></p>
-                    <p class="mock-room-text">I'm in. I'll bring the thermos.</p>
-                  </div>
-                </div>
-                <div class="mock-room-msg">
-                  <span class="mock-room-avatar" aria-hidden="true">M</span>
-                  <div class="mock-room-content">
-                    <p class="mock-room-name">Maya <span class="mock-room-time">10:11 AM</span></p>
-                    <p class="mock-room-text">Perfect. Let's meet at nine.</p>
-                  </div>
-                </div>
+                <div class="mock-room-msg"><span class="mock-room-avatar" aria-hidden="true">A</span><div class="mock-room-content"><p class="mock-room-name">Alex <span class="mock-room-time">10:02 AM</span></p><p class="mock-room-text">Morning walk by the water, then coffee?</p></div></div>
+                <div class="mock-room-msg"><span class="mock-room-avatar mock-room-avatar--sage" aria-hidden="true">M</span><div class="mock-room-content"><p class="mock-room-name">Mina <span class="mock-room-time">10:08 AM</span></p><p class="mock-room-text">I'm in. I'll bring the thermos.</p></div></div>
+                <div class="mock-room-msg"><span class="mock-room-avatar" aria-hidden="true">J</span><div class="mock-room-content"><p class="mock-room-name">Jordan <span class="mock-room-time">10:11 AM</span></p><p class="mock-room-text">Perfect. Let's meet at nine.</p></div></div>
               </div>
-              <div class="mock-composer">
-                <span class="mock-composer-input">Message Sunday plans…</span>
-                <span class="mock-composer-send" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
+              <div class="mock-composer"><span class="mock-composer-input">Message Sunday plans…</span><span class="mock-composer-send" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature-row reveal">
+          <div class="feature-copy">
+            <p class="feature-kicker">Voice and video</p>
+            <h3 class="feature-title">Hear each other, clearly.</h3>
+            <p class="feature-body">Move from text to voice or video when it matters. One person hosts a room, another joins — simple controls, no extra noise.</p>
+            <ul class="feature-points">
+              <li><span class="point-mark" aria-hidden="true"></span>Host a room or join with a code</li>
+              <li><span class="point-mark" aria-hidden="true"></span>Mute, camera, and leave always in reach</li>
+            </ul>
+          </div>
+          <div class="feature-visual">
+            <div class="mock-card mock-call" aria-label="Illustrative video call interface">
+              <div class="mock-call-header">
+                <div><p class="mock-call-title">Evening catch-up</p><p class="mock-meta">Voice call · 12:34</p></div>
+                <span class="mock-call-badge">2 people</span>
+              </div>
+              <div class="mock-call-grid">
+                <div class="mock-call-tile"><div class="mock-call-avatar" aria-hidden="true">M</div><p class="mock-call-name">Mina</p><span class="mock-call-speaking">Speaking</span></div>
+                <div class="mock-call-tile mock-call-tile--self"><div class="mock-call-avatar mock-call-avatar--self" aria-hidden="true">You</div><p class="mock-call-name">You</p><span class="mock-call-muted">Mic on</span></div>
+              </div>
+              <div class="mock-call-controls" aria-hidden="true">
+                <span class="mock-control"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 1 0 6 0V5a3 3 0 0 0-3-3Z" stroke="currentColor" stroke-width="1.5"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+                <span class="mock-control"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg></span>
+                <span class="mock-control mock-control--end"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v2a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07A19.5 19.5 0 0 1 5.07 11.7 19.86 19.86 0 0 1 2 3.09 2 2 0 0 1 3.98 1h2a2 2 0 0 1 2 1.72c.13 1 .37 1.98.72 2.92a2 2 0 0 1-.45 2.11L7.4 8.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </div>
             </div>
           </div>
@@ -364,111 +269,109 @@
       </div>
     </section>
 
-    <!-- ==================== PRIVACY ==================== -->
-    <section class="section section--privacy" id="privacy" aria-labelledby="privacy-title">
+    <div class="contour-rule" aria-hidden="true">
+      <svg viewBox="0 0 1440 44" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 33 C 120 33, 190 14, 310 14 C 430 14, 500 30, 620 30 C 740 30, 820 10, 960 10 C 1100 10, 1170 26, 1290 26 C 1380 26, 1410 22, 1440 22" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
       <div class="container privacy-layout">
         <div class="privacy-heading reveal">
-          <p class="eyebrow">Privacy</p>
-          <h2 id="privacy-title" class="section-title">Your conversations deserve&nbsp;privacy.</h2>
-          <p class="privacy-lead">We believe the best conversations happen when you feel safe. Remainwith is built with care for your account, your access, and the way your data is handled.</p>
+          <p class="eyebrow">Privacy, with care</p>
+          <h2 id="privacy-title" class="section-title">Built to be trustworthy, not loud about it.</h2>
+          <p class="privacy-lead">Remainwith is being rebuilt with privacy as a product constraint, not a marketing badge. We only make claims that match implemented and tested behavior.</p>
         </div>
-        <div class="privacy-grid reveal">
-          <div class="privacy-item">
+        <div class="privacy-grid">
+          <div class="privacy-item reveal">
             <svg class="privacy-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 11V8a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
-            <h3 class="privacy-item-title">Account security</h3>
-            <p class="privacy-item-body">Authentication and account protections are built into the foundation, so access to your space starts with you.</p>
+            <h3 class="privacy-item-title">Privacy-first architecture</h3>
+            <p class="privacy-item-body">Authentication, access control, and data boundaries are part of the rewrite from the start.</p>
           </div>
-          <div class="privacy-item">
+          <div class="privacy-item reveal">
             <svg class="privacy-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <h3 class="privacy-item-title">Authenticated access</h3>
-            <p class="privacy-item-body">Conversations and shared spaces are designed around authenticated access, so the right people are in the room.</p>
+            <h3 class="privacy-item-title">Media E2EE is planned, not claimed</h3>
+            <p class="privacy-item-body">Mandatory SFrame media E2EE is on the roadmap and will only be claimed after Phase 8 security tests pass.</p>
           </div>
-          <div class="privacy-item">
+          <div class="privacy-item reveal">
             <svg class="privacy-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
-            <h3 class="privacy-item-title">Privacy controls</h3>
-            <p class="privacy-item-body">Clear controls and thoughtful defaults help you understand how your presence and information are shared.</p>
-          </div>
-          <div class="privacy-item">
-            <svg class="privacy-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6M9 15l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <h3 class="privacy-item-title">Careful data handling</h3>
-            <p class="privacy-item-body">We handle data with restraint and intention, collecting what is needed to make the product work and treating it with care.</p>
+            <h3 class="privacy-item-title">Clear infrastructure choices</h3>
+            <p class="privacy-item-body">The rewrite targets Cloudflare Workers, D1, Durable Objects, and Realtime SFU — documented in the public migration tracker.</p>
           </div>
         </div>
-        <p class="privacy-note reveal">End-to-end encrypted media is on our roadmap and will only be claimed after security validation.</p>
+        <p class="privacy-note reveal">End-to-end encrypted media is on the roadmap and will only be claimed after security validation.</p>
       </div>
     </section>
 
-    <!-- ==================== NATURE INTERLUDE ==================== -->
     <section class="interlude" aria-label="A moment of quiet">
       <div class="interlude-media" aria-hidden="true">
-        <img
-          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=80"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width="1800"
-          height="1200"
-        >
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=80" alt="" loading="lazy" decoding="async" width="1800" height="1200">
         <div class="interlude-overlay"></div>
       </div>
       <div class="interlude-content container reveal">
-        <p class="interlude-text">Even across distances, we can still be&nbsp;present.</p>
+        <p class="interlude-text">Connection doesn't need to be loud.</p>
       </div>
     </section>
 
-    <!-- ==================== HOW IT WORKS ==================== -->
-    <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <section class="section section--alt" id="how-it-works" aria-labelledby="how-title">
       <div class="container">
         <div class="section-intro section-intro--center reveal">
           <p class="eyebrow">How it works</p>
-          <h2 id="how-title" class="section-title">A simple way to stay&nbsp;close.</h2>
+          <h2 id="how-title" class="section-title">Simple by design.</h2>
         </div>
-        <ol class="steps reveal">
-          <li class="step">
+        <ol class="steps">
+          <li class="step reveal">
             <span class="step-num" aria-hidden="true">01</span>
-            <h3 class="step-title">Find your people</h3>
-            <p class="step-body">Create your account and connect with the people you want to keep close.</p>
+            <h3 class="step-title">Join the early list</h3>
+            <p class="step-body">Leave your email so we can let you know when the new Remainwith is ready to explore.</p>
           </li>
-          <li class="step">
+          <li class="step reveal">
             <span class="step-num" aria-hidden="true">02</span>
-            <h3 class="step-title">Start a conversation</h3>
-            <p class="step-body">Send a message, start a call, or open a shared room when the moment feels right.</p>
+            <h3 class="step-title">Follow the rebuild</h3>
+            <p class="step-body">We're building in the open through the migration tracker and careful, phased releases.</p>
           </li>
-          <li class="step">
+          <li class="step reveal">
             <span class="step-num" aria-hidden="true">03</span>
-            <h3 class="step-title">Stay connected</h3>
-            <p class="step-body">Return to the conversations that matter, in a space designed to feel calm and familiar.</p>
+            <h3 class="step-title">Step into a calmer space</h3>
+            <p class="step-body">Start with conversations and shared rooms first, then voice and video as they roll out.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- ==================== FINAL CTA ==================== -->
-    <section class="section section--cta" id="get-started" aria-labelledby="cta-title">
+    <section class="section" id="waitlist" aria-labelledby="cta-title">
       <div class="container cta-inner reveal">
+        <img class="brand-logo" src="logo.png" alt="" width="44" height="44">
         <svg class="cta-contour" viewBox="0 0 240 48" fill="none" aria-hidden="true" focusable="false">
-          <path d="M10 34C35 34 50 20 72 20C94 20 106 32 128 32C150 32 165 18 190 16C205 14.8 218 18 230 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M10 34 C 35 34, 50 20, 72 20 C 94 20, 106 32, 128 32 C 150 32, 165 18, 190 16 C 205 15, 218 18, 230 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         </svg>
-        <p class="eyebrow">Begin</p>
-        <h2 id="cta-title" class="cta-title">Make a little more room for&nbsp;connection.</h2>
-        <p class="cta-body">You don't need to be everywhere. Just be here, with the people who matter.</p>
-        <a class="btn btn-primary" href="/signup">Get started with Remainwith</a>
+        <p class="eyebrow">Early access</p>
+        <h2 id="cta-title" class="cta-title">A quieter place to connect is taking shape.</h2>
+        <p class="cta-body">Join the list for updates as Remainwith rebuilds conversations, shared rooms, and calls with care.</p>
+
+        <form class="waitlist-form" id="waitlist-form" novalidate>
+          <label class="sr-only" for="waitlist-email">Email address</label>
+          <div class="waitlist-fields">
+            <input id="waitlist-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="waitlist-feedback">
+            <button class="btn btn-primary" type="submit">Join waitlist</button>
+          </div>
+          <p class="form-feedback" id="waitlist-feedback" role="status" aria-live="polite"></p>
+          <p class="waitlist-note">We'll only use your email for Remainwith updates. No noise, just occasional notes.</p>
+        </form>
+
+        <a class="btn btn-secondary btn-small" href="https://github.com/Aswanidev-vs/Remainwith">View the migration on GitHub</a>
       </div>
     </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand-col">
-        <a class="brand" href="#" aria-label="Remainwith home">
-          <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
-            <path d="M3 22.5C7 22.5 9.5 18 13 18C16.5 18 18.5 21 22 21C25.5 21 27 17.5 29 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M3 26C7.5 26 10 23 13.5 23C17 23 19 25 22.5 25C26 25 27.5 23 29 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
-          </svg>
+        <a class="brand" href="#hero" aria-label="Remainwith home">
+          <img class="brand-logo" src="logo.png" alt="" width="32" height="32">
           <span class="brand-wordmark">Remainwith</span>
         </a>
-        <p class="footer-tagline">A quieter way to be together.</p>
+        <p class="footer-tagline">A calmer place for conversations, rooms, and calls.</p>
       </div>
       <div class="footer-nav-group">
         <p class="footer-heading">Product</p>
@@ -476,28 +379,37 @@
           <li><a href="#features">Features</a></li>
           <li><a href="#privacy">Privacy</a></li>
           <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#waitlist">Join waitlist</a></li>
         </ul>
       </div>
       <div class="footer-nav-group">
-        <p class="footer-heading">Company</p>
+        <p class="footer-heading">Project</p>
         <ul class="footer-links">
-          <li><a href="https://github.com" aria-label="Remainwith on GitHub">GitHub</a></li>
-          <li><a href="#get-started">Get started</a></li>
+          <li><a href="https://github.com/Aswanidev-vs/Remainwith">GitHub</a></li>
+          <li><a href="https://github.com/Aswanidev-vs/Remainwith/blob/main/MIGRATION.md">Migration tracker</a></li>
+          <li><a href="https://remainwith.aswanidev.xyz/">Live app</a></li>
         </ul>
       </div>
       <div class="footer-nav-group">
-        <p class="footer-heading">Legal</p>
+        <p class="footer-heading">Status</p>
         <ul class="footer-links">
-          <li><a href="/privacy">Privacy policy</a></li>
-          <li><a href="/terms">Terms</a></li>
+          <li><span class="footer-copy">In active rebuild</span></li>
+          <li><a href="https://github.com/Aswanidev-vs/Remainwith/issues">Roadmap &amp; issues</a></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
-      <p class="footer-copy">&copy; 2026 Remainwith. All rights reserved.</p>
+      <p class="footer-copy">&copy; 2026 Remainwith. Built with care, in the open.</p>
     </div>
   </footer>
 
+  <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+  <script>
+    /* Safety net: if main.js fails to load, still show all content. */
+    setTimeout(function () {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+    }, 1200);
+  </script>
   <script src="main.js" defer></script>
 </body>
 </html>
