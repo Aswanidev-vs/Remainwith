@@ -19,6 +19,14 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
+// RoomTokenClaims authorizes a short-lived WebSocket session for one room.
+type RoomTokenClaims struct {
+	UserID int64  `json:"user_id"`
+	RoomID int64  `json:"room_id"`
+	Name   string `json:"name"`
+	jwt.RegisteredClaims
+}
+
 func secret() ([]byte, error) {
 	s := cloudflare.Getenv("JWT_SECRET")
 	if s == "" {
@@ -60,6 +68,24 @@ func IssueToken(userID int64, email, name string) (string, error) {
 		JTI:    jti,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
+	}
+	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return t.SignedString(key)
+}
+
+func IssueRoomToken(userID, roomID int64, name string) (string, error) {
+	key, err := secret()
+	if err != nil {
+		return "", err
+	}
+	claims := RoomTokenClaims{
+		UserID: userID,
+		RoomID: roomID,
+		Name:   name,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}

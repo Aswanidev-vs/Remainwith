@@ -31,7 +31,7 @@
 | 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia builds; journal CRUD, group messaging, settings, calls, uploads, and safe redirects wired; full legacy parity pending |
 | 4 | Go Backend Migration | in_progress | Chi/WASM worker builds; auth, profile, journal, group/message, call, upload, and waitlist endpoints verified locally and deployed |
 | 5 | Database and Storage Migration | in_progress | D1 migrations 0001-0005 applied; D1 file storage with type/size checks and private attachment downloads; R2 optional/blocked |
-| 6 | WebSocket and Real-Time Communication | in_progress | PoC websocket/DO scaffold exists; group chat uses D1 polling; production DO room protocol + deployed verification blocked |
+| 6 | WebSocket and Real-Time Communication | in_progress | Authenticated DO `ChatRoom` fanout + D1 persistence + D1-polling fallback shipped; two-client local test passed; deployed hibernation verification pending |
 | 7 | Audio and Video Calling | partial | Interim 1:1 P2P calls shipped and browser-verified; Cloudflare Realtime SFU still requires account/config |
 | 8 | Mandatory Media End-to-End Encryption | blocked | Requires vetted SFrame/MLS implementation + browser/runtime security tests; no E2EE claim |
 | 9 | Security, Reliability and Performance | in_progress | Cookie Secure, JWT logout revocation, error-detail removal, redirect validation, upload hardening, and account deletion implemented; load tests pending |
@@ -163,12 +163,13 @@ Tasks:
 
 Tasks:
 - [x] Scaffold authenticated WebSocket upgrades (PoC echo; auth/room wiring pending)
-- [ ] Implement room membership/presence/message routing (DO design documented)
-- [ ] Implement connection lifecycle/reconnect/heartbeat/timeout
-- [ ] Implement message validation and rate limiting
-- [x] Integrate Durable Objects + hibernation testing (PoC DO scaffold; deployed hibernation tests blocked)
+- [x] Implement room membership/presence/message routing (DO `ChatRoom`; authenticated per-room token; presence join/leave; fanout)
+- [x] Implement connection lifecycle/reconnect/heartbeat/timeout (frontend reconnecting WS with backoff + `presence.ping`; short-lived room tokens refreshed on reconnect)
+- [x] Implement message validation and rate limiting (JSON validation, 2000-char limit, per-user token bucket)
+- [x] Integrate Durable Objects + hibernation testing (DO `ChatRoom` uses `acceptWebSocket` + `getWebSockets` + `serializeAttachment`; local two-client test; deployed hibernation tests pending)
 - [x] Fallback: minimal TS Durable Object adapter only if required (JS DO adapter pattern used)
-- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering (blocked: deployed runtime)
+- [x] Retain polling fallback (authenticated `GET/POST /api/groups/{id}/messages` still works)
+- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering against deployed Cloudflare runtime
 
 ### Phase 7 — Audio and Video Calling
 **Goal:** Replace Pion SFU responsibilities with Cloudflare Realtime SFU. See `docs/PHASE7_CALLS.md`.
@@ -272,6 +273,12 @@ Tasks:
   - Headless Chrome UI flow: signup, journal create/persist across reload, group room + message send, settings save/persist — all passed, no page errors.
   - `safeRedirect()` unit check: external/scheme-relative values fall back to `/dashboard`.
   - Pages preview deployed: https://features-docs.remainwith.pages.dev (proxy `/api/health` 200, `/api/users/me` 401).
+- **2026-12-04 realtime/security/CORS verification (this run):**
+  - Native `go test ./internal/validate/... ./internal/ratelimit/...` -> **OK**
+  - `GOOS=js GOARCH=wasm go vet ./... && go build ...` -> **OK**; `bun run build` -> **OK**
+  - Local Worker + DO: two authenticated clients in one group both received `chat.message`; message persisted to D1 once; `GET /api/ws/token` unauth -> `401`, member -> `200`; short-lived HMAC room token verified in DO.
+  - Structured logging observed: `{"event":"request","method":"GET","path":"/api/groups/4/messages","status":200,...}` with no query/cookies/body.
+  - CORS: allowed origin receives `Access-Control-Allow-Origin` + `Access-Control-Allow-Credentials`; disallowed origin receives no `Access-Control-Allow-Origin`.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
 - **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version efd6451a-17dd-4e71-baee-deb199bf4d72). `GET /api/health` => `{"ok":true,"service":"remainwith-backend"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (custom domain https://remainwith.aswanidev.xyz/) (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated through `0002_files.sql`. File storage is D1-backed (`files` table), not R2. R2 dashboard enablement (code 10042) is optional.

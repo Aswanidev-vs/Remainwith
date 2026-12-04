@@ -3,6 +3,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppShell from '../layouts/AppShell.vue'
 import { api } from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { ReconnectingWebSocket } from '../services/websocket'
+
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
 
 type Group = { id: number; name: string; description?: string; join_code?: string; owner_id: number }
 type Message = { id: number; group_id: number; sender_id: number; body: string; kind: string; created_at: string }
@@ -18,9 +21,21 @@ const selected = ref<Group | null>(null)
 const messages = ref<Message[]>([])
 const draft = ref('')
 const messageError = ref('')
+const wsStatus = ref('')
 let lastMessageId = 0
 let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false
+let socket: ReconnectingWebSocket | null = null
+
+function wsOrigin() {
+  if (API_BASE) {
+    const parsed = new URL(API_BASE, window.location.origin)
+    parsed.protocol = parsed.protocol === 'https:' ? 'wss:' : 'ws:'
+    return parsed.origin
+  }
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${protocol}//${window.location.host}`
+}
 
 async function load() {
   loading.value = true
@@ -77,6 +92,8 @@ async function loadMessages(reset = false) {
 }
 
 async function openRoom(room: Group) {
+  socket?.close()
+  socket = null
   selected.value = room
   messages.value = []
   lastMessageId = 0
@@ -84,6 +101,24 @@ async function openRoom(room: Group) {
   await loadMessages(true)
   if (pollTimer) clearInterval(pollTimer)
   pollTimer = setInterval(() => { void loadMessages() }, 3000)
+
+  wsStatus.value = 'Connecting…'
+  socket = new ReconnectingWebSocket(
+    async () => {
+      const res = await api.get<{ token: string }>(`/api/ws/token?roomId=${room.id}`)
+      return `${wsOrigin()}/api/ws?roomId=${room.id}&token=${encodeURIComponent(res.token)}`
+    },
+    (data: unknown) => {
+      const msg = data as { type?: string }
+      if (msg?.type === 'chat.message' || msg?.type === 'presence.join') {
+        wsStatus.value = 'Live'
+        void loadMessages()
+      }
+    },
+    () => { wsStatus.value = 'Live' },
+    () => { wsStatus.value = 'Reconnecting…' },
+  )
+  socket.connect()
 }
 
 async function send() {
@@ -92,12 +127,23 @@ async function send() {
   if (!room || !body) return
   messageError.value = ''
   try {
-    await api.post(`/api/groups/${room.id}/messages`, { body })
+    if (socket?.isOpen) {
+      socket.send({ type: 'chat.message', body })
+    } else {
+      await api.post(`/api/groups/${room.id}/messages`, { body })
+      await loadMessages()
+    }
     draft.value = ''
-    await loadMessages()
   } catch (e: any) {
     messageError.value = e?.message ?? 'Could not send message'
   }
+}
+
+function closeRoom() {
+  socket?.close()
+  socket = null
+  selected.value = null
+  wsStatus.value = ''
 }
 
 function formatTime(value: string) {
@@ -106,7 +152,11 @@ function formatTime(value: string) {
 }
 
 onMounted(load)
-onBeforeUnmount(() => { if (pollTimer) clearInterval(pollTimer) })
+onBeforeUnmount(() => {
+  if (pollTimer) clearInterval(pollTimer)
+  socket?.close()
+  socket = null
+})
 </script>
 
 <template>
@@ -198,10 +248,10 @@ onBeforeUnmount(() => { if (pollTimer) clearInterval(pollTimer) })
       <section v-if="selected" class="card thread" aria-labelledby="thread-title">
         <header class="thread-header">
           <div>
-            <p class="eyebrow">Room</p>
+            <p class="eyebrow">Room {{ wsStatus ? `· ${wsStatus}` : '' }}</p>
             <h2 id="thread-title" class="section-card-title">{{ selected.name }}</h2>
           </div>
-          <button class="btn btn-ghost btn-sm" type="button" @click="selected = null">Close</button>
+          <button class="btn btn-ghost btn-sm" type="button" @click="closeRoom">Close</button>
         </header>
 
         <p v-if="messageError" class="form-error" role="alert">{{ messageError }}</p>

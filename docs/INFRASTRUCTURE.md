@@ -8,7 +8,7 @@
 | Pages | Vue 3 frontend | `frontend/` (`bun run build`, output `dist`) | Pages project `remainwith` created; custom domain `https://remainwith.aswanidev.xyz/` (also `remainwith.pages.dev`); deployment pending |
 | D1 | Primary SQL database | binding `DB`, `database_name=remainwith-dev`, `database_id=1b4a435a-4c4e-46a9-8219-5a2799b078e0` | **Created**; `migrations/0001_init.sql` **applied remotely** |
 | R2 | File/object storage | binding `BUCKET` | **BLOCKED** - bucket creation failed with code `10042` "Please enable R2 through the Cloudflare Dashboard". Config placeholders only; **do not claim R2 created** |
-| Durable Objects | Room/presence/realtime coordination | `workers/wrangler.jsonc` bindings `COUNTER`, `ROOM_DO`; SQLite migrations `v1`,`v2` | Configured in PoC worker; deployed verification pending |
+| Durable Objects | Room/presence/realtime coordination | `backend/wrangler.jsonc` binding `CHAT_ROOM` -> `ChatRoom`; `workers/wrangler.jsonc` `COUNTER`, `ROOM_DO` | Backend chat DO local two-client test passed; deployed hibernation verification pending |
 | Realtime SFU | Audio/video forwarding | Cloudflare Realtime | Phase 7; not configured |
 
 ## Wrangler / bindings
@@ -25,6 +25,7 @@
 - `DB` -> D1 `remainwith-dev` (`1b4a435a-4c4e-46a9-8219-5a2799b078e0`)
 - `BUCKET` -> R2 placeholder `remainwith-poc` (**not created; dashboard enablement required**)
 - DO bindings: `COUNTER` -> `Counter`, `ROOM_DO` -> `RoomDO`
+- Backend DO binding: `CHAT_ROOM` -> `ChatRoom` (authenticated group fanout) with D1 `DB` available
 - DO SQLite migrations: `v1` Counter, `v2` RoomDO
 - `observability.enabled=true`, `head_sampling_rate=1`
 
