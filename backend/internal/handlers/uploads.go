@@ -73,10 +73,6 @@ func UploadFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ct := sanitizeContentType(fh.Header.Get("Content-Type"))
-	if !validate.IsSafeContentType(ct) {
-		Error(w, 400, "unsupported file type")
-		return
-	}
 	if ct == "application/octet-stream" {
 		// best-effort sniff from extension
 		switch strings.ToLower(path.Ext(fh.Filename)) {
@@ -90,11 +86,13 @@ func UploadFile(w http.ResponseWriter, r *http.Request) {
 			ct = "image/jpeg"
 		case ".webp":
 			ct = "image/webp"
-		case ".svg":
-			ct = "image/svg+xml"
 		case ".pdf":
 			ct = "application/pdf"
 		}
+	}
+	if !validate.IsSafeContentType(ct) {
+		Error(w, 400, "unsupported file type")
+		return
 	}
 
 	randPart, err := randomKey(16)
@@ -214,6 +212,7 @@ func ServeFile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", "attachment; filename=\""+validate.AttachmentName(key)+"\"")
 	w.Header().Set("Cache-Control", "private, max-age=0")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(body)
 }

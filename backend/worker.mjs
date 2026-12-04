@@ -41,6 +41,40 @@ async function verifyRoomToken(token, secret, roomId) {
   }
 }
 
+export class RateLimitDO {
+  constructor(state) { this.state = state; }
+
+  async fetch(request) {
+    const body = await request.json().catch(() => ({}));
+    const max = Number(body.max ?? 120);
+    const windowMs = Number(body.windowMs ?? 60000);
+    const now = Date.now();
+    let bucket = await this.state.storage.get("bucket");
+    if (!bucket || now >= bucket.reset) bucket = { count: 0, reset: now + windowMs };
+    bucket.count += 1;
+    await this.state.storage.put("bucket", bucket);
+    const ok = bucket.count <= max;
+    return Response.json({ ok, remaining: Math.max(0, max - bucket.count), reset: bucket.reset }, { status: ok ? 200 : 429 });
+  }
+}
+
+async function distributedRateLimit(request, env) {
+  if (!env.RATE_LIMIT) return true;
+  try {
+    const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "unknown";
+    const id = env.RATE_LIMIT.idFromName(`ip:${ip}`);
+    const stub = env.RATE_LIMIT.get(id);
+    const res = await stub.fetch(new Request("https://rate-limit/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ max: 120, windowMs: 60000 }),
+    }));
+    return res.status !== 429;
+  } catch {
+    return true; // keep app available; Cloudflare/WAF still applies edge protection
+  }
+}
+
 // Authenticated room fanout. Each group room maps to one Durable Object instance.
 export class ChatRoom {
   constructor(state, env) {
@@ -164,6 +198,12 @@ export class ChatRoom {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (!(await distributedRateLimit(request, env))) {
+      return new Response(JSON.stringify({ error: "rate limit exceeded" }), {
+        status: 429,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     if (url.pathname === "/api/ws") {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("Expected Upgrade: websocket", { status: 426 });

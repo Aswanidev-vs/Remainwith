@@ -28,11 +28,13 @@
   ],
   "durable_objects": {
     "bindings": [
-      { "name": "CHAT_ROOM", "class_name": "ChatRoom" }
+      { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
+      { "name": "RATE_LIMIT", "class_name": "RateLimitDO" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] }
+    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["RateLimitDO"] }
   ],
   // File/object storage: D1-backed (files table, migration 0002_files.sql) for free-tier/default setup.
   // Optional R2 can be enabled later via Cloudflare Dashboard if needed for larger objects.

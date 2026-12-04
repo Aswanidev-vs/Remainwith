@@ -10,7 +10,6 @@ import (
 
 	"github.com/remainwith/backend/internal/handlers"
 	appmw "github.com/remainwith/backend/internal/middleware"
-	rlmw "github.com/remainwith/backend/internal/ratelimit"
 	"github.com/remainwith/backend/internal/validate"
 )
 
@@ -43,15 +42,7 @@ func main() {
 	r.Use(chimw.RealIP)
 	r.Use(appmw.Logger)
 
-	// Basic per-isolate rate limit (production: DO/KV-backed).
-	limiter := rlmw.NewRateLimiter(5, 20) // 5 req/s, burst 20
-	r.Use(limiter.Middleware(func(req *http.Request) string {
-		ip := req.Header.Get("CF-Connecting-IP")
-		if ip == "" {
-			ip = req.RemoteAddr
-		}
-		return ip
-	}))
+	// Distributed rate limiting is applied in worker.mjs via RateLimitDO.
 
 	r.Get("/api/health", handlers.Health)
 	r.Post("/api/waitlist", handlers.JoinWaitlist)
