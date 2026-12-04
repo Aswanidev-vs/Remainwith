@@ -111,6 +111,7 @@
   var form = document.getElementById('waitlist-form');
   if (form) {
     var feedback = document.getElementById('waitlist-feedback');
+    var submitBtn = form.querySelector('button[type="submit"]');
     var endpoint = form.getAttribute('data-endpoint') ||
       'https://remainwith-backend.resonant-uncharted28.workers.dev/api/waitlist';
     form.addEventListener('submit', function (e) {
@@ -122,6 +123,10 @@
         feedback.className = 'form-feedback is-error';
         if (input) input.focus();
         return;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
       }
       feedback.textContent = 'Joining the list…';
       feedback.className = 'form-feedback';
@@ -137,6 +142,42 @@
       }).catch(function () {
         feedback.textContent = 'The waitlist is temporarily unavailable. Please try again soon.';
         feedback.className = 'form-feedback is-error';
+      }).finally(function () {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
+        }
+      });
+    });
+  }
+
+  var fnTabs = Array.prototype.slice.call(document.querySelectorAll('[data-fn-tab]'));
+  if (fnTabs.length) {
+    function activateFnTab(tab) {
+      var targetId = tab.getAttribute('aria-controls');
+      fnTabs.forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.setAttribute('tabindex', active ? '0' : '-1');
+        var panelId = t.getAttribute('aria-controls');
+        var panel = panelId ? document.getElementById(panelId) : null;
+        if (panel) {
+          panel.classList.toggle('is-active', active);
+          panel.hidden = !active;
+        }
+      });
+    }
+    fnTabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () { activateFnTab(tab); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var dir = e.key === 'ArrowRight' ? 1 : -1;
+          var next = fnTabs[(idx + dir + fnTabs.length) % fnTabs.length];
+          activateFnTab(next);
+          next.focus();
+        }
       });
     });
   }
