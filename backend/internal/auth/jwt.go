@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"time"
 
@@ -12,6 +14,15 @@ import (
 type Claims struct {
 	UserID int64  `json:"user_id"`
 	Email  string `json:"email"`
+	Name   string `json:"name"`
+	JTI    string `json:"jti"`
+	jwt.RegisteredClaims
+}
+
+// RoomTokenClaims authorizes a short-lived WebSocket session for one room.
+type RoomTokenClaims struct {
+	UserID int64  `json:"user_id"`
+	RoomID int64  `json:"room_id"`
 	Name   string `json:"name"`
 	jwt.RegisteredClaims
 }
@@ -33,8 +44,20 @@ func CheckPassword(hash, pw string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) == nil
 }
 
+func newJTI() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
 func IssueToken(userID int64, email, name string) (string, error) {
 	key, err := secret()
+	if err != nil {
+		return "", err
+	}
+	jti, err := newJTI()
 	if err != nil {
 		return "", err
 	}
@@ -42,8 +65,27 @@ func IssueToken(userID int64, email, name string) (string, error) {
 		UserID: userID,
 		Email:  email,
 		Name:   name,
+		JTI:    jti,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
+	}
+	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return t.SignedString(key)
+}
+
+func IssueRoomToken(userID, roomID int64, name string) (string, error) {
+	key, err := secret()
+	if err != nil {
+		return "", err
+	}
+	claims := RoomTokenClaims{
+		UserID: userID,
+		RoomID: roomID,
+		Name:   name,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}

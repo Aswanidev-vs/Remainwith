@@ -78,6 +78,21 @@ func callInfoFor(room callRoomRow, userID int64) (callRoomInfo, bool) {
 	return info, true
 }
 
+func normalizeCallCode(code string) string {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	out := make([]byte, 0, len(code))
+	for i := 0; i < len(code); i++ {
+		c := code[i]
+		if (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') {
+			out = append(out, c)
+		}
+	}
+	if len(out) > 8 {
+		out = out[:8]
+	}
+	return string(out)
+}
+
 func validSignalKind(kind string) bool {
 	return kind == "offer" || kind == "answer" || kind == "ice"
 }
@@ -118,7 +133,7 @@ func JoinCall(w http.ResponseWriter, r *http.Request) {
 		Error(w, 400, "code required")
 		return
 	}
-	code := strings.ToUpper(strings.TrimSpace(req.Code))
+	code := normalizeCallCode(req.Code)
 
 	d, err := db.OpenD1()
 	if err != nil {
@@ -155,6 +170,8 @@ func JoinCall(w http.ResponseWriter, r *http.Request) {
 		Error(w, 409, "room is full")
 		return
 	}
+
+	_, _ = d.ExecContext(r.Context(), `DELETE FROM call_signals WHERE room_id = ?`, room.ID)
 
 	res, err := d.ExecContext(r.Context(), `
 		UPDATE call_rooms
@@ -318,6 +335,53 @@ func ListCallSignals(w http.ResponseWriter, r *http.Request) {
 		out = append(out, s)
 	}
 	JSON(w, 200, map[string]any{"signals": out})
+}
+
+func LeaveCall(w http.ResponseWriter, r *http.Request) {
+	claims, _ := middleware.UserFromContext(r.Context())
+	roomID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil {
+		Error(w, 400, "invalid call id")
+		return
+	}
+	d, err := db.OpenD1()
+	if err != nil {
+		Error(w, 500, "db open failed")
+		return
+	}
+	defer d.Close()
+
+	room, err := fetchCallRoom(d, r.Context(), roomID)
+	if err == sql.ErrNoRows {
+		Error(w, 404, "call not found")
+		return
+	}
+	if err != nil {
+		Error(w, 500, "could not load call")
+		return
+	}
+	if _, ok := callInfoFor(room, claims.UserID); !ok {
+		Error(w, 403, "forbidden")
+		return
+	}
+
+	if room.HostID == claims.UserID {
+		if _, err := d.ExecContext(r.Context(),
+			`UPDATE call_rooms SET status = 'ended', updated_at = ? WHERE id = ?`,
+			models.NowISO(), roomID); err != nil {
+			Error(w, 500, "could not leave call")
+			return
+		}
+	} else {
+		if _, err := d.ExecContext(r.Context(),
+			`UPDATE call_rooms SET guest_id = NULL, status = 'waiting', updated_at = ? WHERE id = ? AND guest_id = ?`,
+			models.NowISO(), roomID, claims.UserID); err != nil {
+			Error(w, 500, "could not leave call")
+			return
+		}
+	}
+	_, _ = d.ExecContext(r.Context(), `DELETE FROM call_signals WHERE room_id = ?`, roomID)
+	JSON(w, 200, map[string]any{"ok": true})
 }
 
 func EndCall(w http.ResponseWriter, r *http.Request) {

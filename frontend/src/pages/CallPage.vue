@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppShell from '../layouts/AppShell.vue'
 import { api } from '../services/api'
@@ -44,6 +44,7 @@ let pollBusy = false
 let offerStarted = false
 let lastSignalId = 0
 let pendingIce: RTCIceCandidateInit[] = []
+let lastPeerJoined = false
 
 const statusText = computed(() => {
   if (!call.value) return ''
@@ -177,6 +178,23 @@ async function applySignal(sig: Signal) {
   }
 }
 
+function resetPeer() {
+  if (pc) {
+    pc.onicecandidate = null
+    pc.ontrack = null
+    pc.onconnectionstatechange = null
+    pc.close()
+  }
+  pc = null
+  remoteStream = null
+  pendingIce = []
+  offerStarted = false
+  lastSignalId = 0
+  hasRemote.value = false
+  pcState.value = 'new'
+  if (remoteVideo.value) remoteVideo.value.srcObject = null
+}
+
 async function startOffer() {
   if (!call.value || call.value.role !== 'host' || offerStarted) return
   offerStarted = true
@@ -198,8 +216,16 @@ async function poll() {
       error.value = 'The call has ended.'
       return
     }
-    if (call.value.role === 'host' && call.value.peer_joined) {
-      await startOffer()
+    const peerJoined = !!call.value.peer_joined
+    if (call.value.role === 'host') {
+      if (peerJoined !== lastPeerJoined) {
+        lastPeerJoined = peerJoined
+        if (peerJoined) {
+          resetPeer()
+          createPeer()
+          await startOffer()
+        }
+      }
     }
     const res = await api.get<{ signals: Signal[] }>(
       `/api/calls/${call.value.id}/signals?after=${lastSignalId}`,
@@ -259,6 +285,7 @@ async function cleanup(sendEnd: boolean) {
   pendingIce = []
   offerStarted = false
   lastSignalId = 0
+  lastPeerJoined = false
   hasRemote.value = false
   pcState.value = 'new'
   if (localVideo.value) localVideo.value.srcObject = null
@@ -287,8 +314,12 @@ async function createRoom() {
   }
 }
 
+function normalizeCode(value: string) {
+  return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)
+}
+
 async function joinRoom() {
-  const code = joinCode.value.trim().toUpperCase()
+  const code = normalizeCode(joinCode.value)
   if (!code) {
     error.value = 'Enter a room code.'
     return
@@ -303,7 +334,7 @@ async function joinRoom() {
       createPeer()
       startPolling()
     } catch (e) {
-      await cleanup(true)
+      await cleanup(false)
       throw e
     }
   } catch (e: any) {
@@ -314,7 +345,27 @@ async function joinRoom() {
 }
 
 async function leaveCall() {
-  await cleanup(true)
+  const roomID = call.value?.id
+  if (roomID) {
+    try {
+      await api.post(`/api/calls/${roomID}/leave`, {})
+    } catch {
+      // Local cleanup still matters; the other side will see call state.
+    }
+  }
+  await cleanup(false)
+}
+
+async function endCall() {
+  const roomID = call.value?.id
+  if (roomID) {
+    try {
+      await api.post(`/api/calls/${roomID}/end`, {})
+    } catch {
+      // Local cleanup still matters.
+    }
+  }
+  await cleanup(false)
 }
 
 function toggleMic() {
@@ -349,7 +400,11 @@ async function copyLink() {
   }
 }
 
-onBeforeUnmount(() => { void cleanup(true) })
+onMounted(() => {
+  if (joinCode.value && !call.value) void joinRoom()
+})
+
+onBeforeUnmount(() => { void cleanup(false) })
 </script>
 
 <template>
@@ -435,7 +490,8 @@ onBeforeUnmount(() => { void cleanup(true) })
             <button class="btn btn-secondary btn-sm" type="button" @click="toggleCam">
               {{ camOn ? 'Stop video' : 'Start video' }}
             </button>
-            <button class="btn btn-primary btn-sm" type="button" @click="leaveCall">Leave call</button>
+            <button class="btn btn-secondary btn-sm" type="button" @click="leaveCall">Leave call</button>
+            <button class="btn btn-primary btn-sm" type="button" @click="endCall">End call</button>
           </div>
         </section>
 

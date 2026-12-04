@@ -15,7 +15,8 @@
     "command": "npm run build:go"
   },
   "vars": {
-    "APP_ENV": "development"
+    "APP_ENV": "development",
+    "ALLOWED_ORIGINS": "https://remainwith.aswanidev.xyz,https://remainwith.pages.dev,https://*.remainwith.pages.dev,https://remainwith-backend.resonant-uncharted28.workers.dev,http://localhost:5173,http://127.0.0.1:4173"
   },
   "d1_databases": [
     {
@@ -24,6 +25,16 @@
       "database_id": "1b4a435a-4c4e-46a9-8219-5a2799b078e0",
       "migrations_dir": "../migrations"
     }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
+      { "name": "RATE_LIMIT", "class_name": "RateLimitDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["RateLimitDO"] }
   ],
   // File/object storage: D1-backed (files table, migration 0002_files.sql) for free-tier/default setup.
   // Optional R2 can be enabled later via Cloudflare Dashboard if needed for larger objects.

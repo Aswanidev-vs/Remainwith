@@ -20,8 +20,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "remainwith-dev",
-      "database_id": "1b4a435a-4c4e-46a9-8219-5a2799b078e0"
+      "database_name": "remainwith-poc",
+      "database_id": "REPLACE_WITH_SEPARATE_POC_D1_ID"
     }
   ],
   // File/object storage: D1-backed (files table) for free-tier/default setup.

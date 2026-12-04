@@ -47,6 +47,21 @@ func envHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func requirePocAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		expected := cloudflare.Getenv("POC_TOKEN")
+		if expected == "" {
+			writeJSON(w, http.StatusServiceUnavailable, apiError{Error: "POC_TOKEN not configured"})
+			return
+		}
+		if strings.TrimSpace(r.Header.Get("Authorization")) != "Bearer "+expected {
+			writeJSON(w, http.StatusUnauthorized, apiError{Error: "unauthorized"})
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func d1Handler(w http.ResponseWriter, r *http.Request) {
 	db, err := sql.Open("d1", "DB")
 	if err != nil {
@@ -228,14 +243,25 @@ func doHandler(w http.ResponseWriter, r *http.Request) {
 
 func roomStateHandler(w http.ResponseWriter, r *http.Request) {
 	ns, err := cloudflare.NewDurableObjectNamespace("ROOM_DO")
-	if err != nil { writeJSON(w, 500, apiError{Error: err.Error()}); return }
+	if err != nil {
+		writeJSON(w, 500, apiError{Error: err.Error()})
+		return
+	}
 	roomID := r.URL.Query().Get("roomId")
-	if roomID == "" { roomID = "default" }
+	if roomID == "" {
+		roomID = "default"
+	}
 	obj, err := ns.Get(ns.IdFromName(roomID))
-	if err != nil { writeJSON(w, 500, apiError{Error: err.Error()}); return }
+	if err != nil {
+		writeJSON(w, 500, apiError{Error: err.Error()})
+		return
+	}
 	req, _ := http.NewRequestWithContext(r.Context(), http.MethodGet, "https://do/state?roomId="+roomID, nil)
 	res, err := obj.Fetch(req)
-	if err != nil { writeJSON(w, 500, apiError{Error: err.Error()}); return }
+	if err != nil {
+		writeJSON(w, 500, apiError{Error: err.Error()})
+		return
+	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(res.Body)
 	w.Header().Set("Content-Type", "application/json")
@@ -261,9 +287,9 @@ func wsEchoHandler(w http.ResponseWriter, r *http.Request) {
 			}
 			// Simple echo with server timestamp envelope for PoC.
 			payload := map[string]any{
-				"type":      "echo",
-				"received":  string(data),
-				"serverAt":  time.Now().UTC().Format(time.RFC3339Nano),
+				"type":     "echo",
+				"received": string(data),
+				"serverAt": time.Now().UTC().Format(time.RFC3339Nano),
 			}
 			out, _ := json.Marshal(payload)
 			if err := c.WriteMessage(msgType, out); err != nil {
@@ -277,13 +303,16 @@ func wsEchoHandler(w http.ResponseWriter, r *http.Request) {
 func main() {
 	r := chi.NewRouter()
 	r.Get("/api/health", healthHandler)
-	r.Get("/api/poc/env", envHandler)
-	r.Get("/api/poc/d1", d1Handler)
-	r.Post("/api/poc/d1", d1Handler)
-	r.HandleFunc("/api/poc/files/*", filesHandler)
-	r.Get("/api/poc/do", doHandler)
-	r.Get("/api/poc/ws", wsEchoHandler)
-	r.Get("/api/poc/room/state", roomStateHandler)
+	r.Route("/api/poc", func(r chi.Router) {
+		r.Use(requirePocAuth)
+		r.Get("/env", envHandler)
+		r.Get("/d1", d1Handler)
+		r.Post("/d1", d1Handler)
+		r.HandleFunc("/files/*", filesHandler)
+		r.Get("/do", doHandler)
+		r.Get("/ws", wsEchoHandler)
+		r.Get("/room/state", roomStateHandler)
+	})
 
 	// Simple index
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {

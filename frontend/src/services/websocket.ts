@@ -1,33 +1,59 @@
 export type WsHandler = (data: unknown) => void
+export type WsUrl = string | (() => Promise<string>)
 
 export class ReconnectingWebSocket {
   private ws: WebSocket | null = null
-  private url: string
+  private url: WsUrl
   private onMessage: WsHandler
-  private shouldReconnect = true
+  private onOpen?: () => void
+  private onClose?: () => void
+  private shouldReconnect = false
   private retries = 0
+  private openInProgress = false
 
-  constructor(url: string, onMessage: WsHandler) {
+  constructor(url: WsUrl, onMessage: WsHandler, onOpen?: () => void, onClose?: () => void) {
     this.url = url
     this.onMessage = onMessage
+    this.onOpen = onOpen
+    this.onClose = onClose
   }
 
   connect() {
     this.shouldReconnect = true
-    this.open()
+    void this.open()
   }
 
-  private open() {
-    this.ws = new WebSocket(this.url)
-    this.ws.onopen = () => { this.retries = 0 }
-    this.ws.onmessage = (evt) => {
-      try { this.onMessage(JSON.parse(evt.data)) } catch { this.onMessage(evt.data) }
-    }
-    this.ws.onclose = () => {
+  private async resolveUrl() {
+    return typeof this.url === 'function' ? await this.url() : this.url
+  }
+
+  private async open() {
+    if (this.openInProgress || !this.shouldReconnect) return
+    this.openInProgress = true
+    try {
+      const url = await this.resolveUrl()
       if (!this.shouldReconnect) return
-      const delay = Math.min(1000 * 2 ** this.retries, 15000)
-      this.retries += 1
-      setTimeout(() => this.open(), delay)
+      const ws = new WebSocket(url)
+      this.ws = ws
+      ws.onopen = () => { this.retries = 0; this.onOpen?.() }
+      ws.onmessage = (evt) => {
+        try { this.onMessage(JSON.parse(evt.data)) } catch { this.onMessage(evt.data) }
+      }
+      ws.onclose = () => {
+        this.onClose?.()
+        if (!this.shouldReconnect) return
+        const delay = Math.min(1000 * 2 ** this.retries, 15000)
+        this.retries += 1
+        setTimeout(() => { void this.open() }, delay)
+      }
+    } catch {
+      if (this.shouldReconnect) {
+        const delay = Math.min(1000 * 2 ** this.retries, 15000)
+        this.retries += 1
+        setTimeout(() => { void this.open() }, delay)
+      }
+    } finally {
+      this.openInProgress = false
     }
   }
 
@@ -37,8 +63,13 @@ export class ReconnectingWebSocket {
     }
   }
 
+  get isOpen() {
+    return this.ws?.readyState === WebSocket.OPEN
+  }
+
   close() {
     this.shouldReconnect = false
     this.ws?.close()
+    this.ws = null
   }
 }

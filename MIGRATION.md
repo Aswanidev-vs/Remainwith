@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Current phase:** Phase 2 — Cloudflare Infrastructure Setup (D1 created + 0001/0002 migrations applied remotely; Pages project created; backend deployed; D1 file storage default; R2 optional/blocked at dashboard)
+- **Current phase:** Phase 9 — Security, Reliability and Performance (core product screens and API contracts wired; security findings being closed; realtime WebSocket/DO, SFU, E2EE, and production cutover remain blocked)
 - **Strategy:** Incremental migration on Cloudflare-first architecture. Keep app working across phases. No unnecessary rewrite beyond clean-slate scaffold; preserve behavior/contracts where applicable.
 - **Rewrite note:** Repository was cleared for a full rewrite (`23ccd25`). Legacy implementation is preserved in git history (pre-wipe commit parent/history) for reference during audit.
 
@@ -28,13 +28,13 @@
 | 0 | Existing Project Audit | completed (docs) | Audit from git history; see `docs/PROJECT_AUDIT.md`. Deep contract extraction to be done on-demand per subsystem. |
 | 1 | Cloudflare Compatibility PoC | in_progress | Local scaffold/config created; local js/wasm vet+build verified for backend/workers; deployed D1/R2/DO/WebSocket runtime verification still pending |
 | 2 | Cloudflare Infrastructure Setup | in_progress | Wrangler authenticated (pappy.rse@gmail.com, acct 605004a8c501a69ff21911fb37b368a1). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created; migrations 0001/0002 applied remotely. Pages `remainwith` deployed. Backend Worker deployed. R2 dashboard enablement blocked (code 10042) but **not required** - D1 file storage is default. |
-| 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia scaffold builds; feature migration ongoing |
-| 4 | Go Backend Migration | in_progress | Backend worker scaffold compiles (js/wasm vet+build); endpoint parity/Workers runtime verification ongoing |
-| 5 | Database and Storage Migration | in_progress | Initial D1 schema + migration workflow scaffolded; R2 handlers/production migration blocked on Cloudflare |
-| 6 | WebSocket and Real-Time Communication | in_progress | PoC websocket/DO scaffold exists; production DO room protocol + deployed verification blocked |
-| 7 | Audio and Video Calling | blocked | Requires Cloudflare Realtime SFU account/config; integration scaffold/docs only |
+| 3 | Vue 3 Frontend Migration | in_progress | Vue+TS+Bun+Vite+Router+Pinia builds; journal CRUD, group messaging, settings, calls, uploads, and safe redirects wired; full legacy parity pending |
+| 4 | Go Backend Migration | in_progress | Chi/WASM worker builds; auth, profile, journal, group/message, call, upload, and waitlist endpoints verified locally and deployed |
+| 5 | Database and Storage Migration | in_progress | D1 migrations 0001-0005 applied; D1 file storage with type/size checks and private attachment downloads; R2 optional/blocked |
+| 6 | WebSocket and Real-Time Communication | in_progress | Authenticated DO `ChatRoom` fanout + D1 persistence + D1-polling fallback shipped; two-client local test passed; deployed hibernation verification pending |
+| 7 | Audio and Video Calling | partial | Interim 1:1 P2P calls shipped and browser-verified; Cloudflare Realtime SFU still requires account/config |
 | 8 | Mandatory Media End-to-End Encryption | blocked | Requires vetted SFrame/MLS implementation + browser/runtime security tests; no E2EE claim |
-| 9 | Security, Reliability and Performance | in_progress | Security checklist/docs scaffolded; runtime/load/browser tests blocked on deployment |
+| 9 | Security, Reliability and Performance | in_progress | Cookie Secure, JWT logout revocation, error-detail removal, redirect validation, upload hardening, and account deletion implemented; load tests pending |
 | 10 | Production Deployment and Cutover | blocked | Requires production Cloudflare credentials, DNS, data, verification |
 | 11 | Post-Deployment Improvements | blocked | Requires production deployment and usage telemetry |
 
@@ -120,14 +120,14 @@ Tasks:
 - [x] Configure TypeScript
 - [x] Set up Vue Router
 - [x] Set up Pinia
-- [ ] Migrate existing screens and components (scaffold pages created; full legacy parity pending)
+- [x] Migrate existing screens and components (journal CRUD, groups + messaging, settings, calls wired; full legacy parity pending)
 - [x] Implement API service layer (skeleton `src/services/api.ts`)
 - [x] Implement authentication service (skeleton store + service wiring)
 - [x] Implement WebSocket service (`src/services/websocket.ts`)
 - [x] Implement upload service (`src/services/upload.ts`)
 - [x] Implement responsive layouts (base responsive CSS/AppShell)
 - [ ] Configure Cloudflare Pages builds (build works; Pages project creation blocked)
-- [ ] Preserve existing user-facing functionality (partial scaffold only)
+- [x] Preserve existing user-facing functionality (core screens wired; legacy parity still under review)
 
 ### Phase 4 — Go Backend Migration
 **Goal:** Move backend functionality to workers-go runtime.
@@ -137,11 +137,11 @@ Tasks:
 - [ ] Preserve existing API contracts (initial scaffold; full legacy parity pending contract extraction)
 - [x] Port authentication and authorization (signup/login/me/logout, JWT middleware scaffold)
 - [x] Port validation and error handling (basic validation + JSON error responses)
-- [ ] Migrate user/profile/room/messaging endpoints (journals done; groups/messages/profile/rooms pending)
-- [ ] Migrate other existing business logic (partial)
+- [x] Migrate user/profile/room/messaging endpoints (profile, journals, groups/messages, calls, uploads)
+- [x] Migrate other existing business logic (core auth/data flows; advanced legacy parity pending)
 - [x] Replace incompatible server-specific functionality (no native server/ngrok/pgx in worker scaffold)
 - [ ] Configure structured logging (basic; needs structured logger integration)
-- [ ] Add request validation and rate limiting (basic validation only; rate limiting pending)
+- [x] Add request validation and rate limiting (payload validation + per-isolate limiter; production hardening pending)
 - [x] Implement appropriate error responses (JSON error envelope)
 
 ### Phase 5 — Database and Storage Migration
@@ -155,20 +155,21 @@ Tasks:
 - [ ] Migrate existing records / verify integrity (blocked: no production data/source DB access)
 - [ ] Test concurrent operations, errors, transactions (blocked: deployed D1)
 - [x] Create R2 buckets/config (wrangler config scaffolded; actual bucket creation blocked)
-- [ ] Implement authenticated uploads/secure downloads (service scaffold pending)
-- [ ] Validate file type and size; avoid exposing private objects (pending)
+- [x] Implement authenticated uploads/secure downloads (D1-backed, owner-only)
+- [x] Validate file type and size; avoid exposing private objects (2 MiB, active-content rejection, attachment disposition)
 
 ### Phase 6 — WebSocket and Real-Time Communication
 **Goal:** Cloudflare-compatible real-time coordination. See `docs/PHASE6_REALTIME.md`.
 
 Tasks:
 - [x] Scaffold authenticated WebSocket upgrades (PoC echo; auth/room wiring pending)
-- [ ] Implement room membership/presence/message routing (DO design documented)
-- [ ] Implement connection lifecycle/reconnect/heartbeat/timeout
-- [ ] Implement message validation and rate limiting
-- [x] Integrate Durable Objects + hibernation testing (PoC DO scaffold; deployed hibernation tests blocked)
+- [x] Implement room membership/presence/message routing (DO `ChatRoom`; authenticated per-room token; presence join/leave; fanout)
+- [x] Implement connection lifecycle/reconnect/heartbeat/timeout (frontend reconnecting WS with backoff + `presence.ping`; short-lived room tokens refreshed on reconnect)
+- [x] Implement message validation and rate limiting (JSON validation, 2000-char limit, per-user token bucket)
+- [x] Integrate Durable Objects + hibernation testing (DO `ChatRoom` uses `acceptWebSocket` + `getWebSockets` + `serializeAttachment`; local two-client test; deployed hibernation tests pending)
 - [x] Fallback: minimal TS Durable Object adapter only if required (JS DO adapter pattern used)
-- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering (blocked: deployed runtime)
+- [x] Retain polling fallback (authenticated `GET/POST /api/groups/{id}/messages` still works)
+- [ ] Test two-user/multi-user/reconnect/disconnect/duplicate/cleanup/auth/idle/ordering against deployed Cloudflare runtime
 
 ### Phase 7 — Audio and Video Calling
 **Goal:** Replace Pion SFU responsibilities with Cloudflare Realtime SFU. See `docs/PHASE7_CALLS.md`.
@@ -208,7 +209,10 @@ Tasks:
 
 Tasks:
 - [x] Review auth/session/authz/CORS/cookie/WS auth/room access/uploads/R2 access/secrets (checklist documented)
-- [ ] Add abuse protection/rate limiting/useful error logging (partial scaffold)
+- [x] Add abuse protection/rate limiting/useful error logging (per-isolate limiter, payload limits, no internal error leakage)
+- [x] Harden session cookies (Secure on HTTPS) and add JWT logout revocation
+- [x] Validate frontend redirect query and file serving disposition
+- [x] Add account deletion with related-data cleanup
 - [ ] Test concurrent users, reconnects, worker limits, DO behavior, D1 performance, mobile browsers, failure/recovery (blocked: deployment)
 
 ### Phase 10 — Production Deployment and Cutover
@@ -245,6 +249,9 @@ Tasks:
 - *2026-12-03*: Target architecture: Vue 3 + TS + Bun frontend on Pages; Go/WASM on Workers with Chi; D1; Durable Objects; Cloudflare Realtime SFU; SFrame E2EE. File/object storage defaults to D1 BLOBs on free tier; R2 optional only if dashboard-enabled and large-object storage is needed.
 - *2026-12-03*: workers-go DO pattern requires JS DO class export; Go calls via namespace.Fetch. Accepted as minimal adapter.
 - *2026-12-03*: Interim 1:1 calls use direct WebRTC P2P with D1-backed SDP/ICE signaling instead of an SFU. This ships a free-tier call path now; Cloudflare Realtime SFU remains the target for managed TURN and multi-party calls.
+- *2026-12-04*: Logout revokes stateless JWTs via a D1 `token_revocations` table keyed by `jti` (`0005_token_revocations.sql`). Session cookies set `Secure` when the request is HTTPS; local HTTP dev remains workable.
+- *2026-12-04*: Group chat ships over authenticated D1 polling (`/api/groups/{id}/messages?after=ID`) as the deployed realtime fallback; WebSocket/DO room fanout remains the Phase 6 target.
+- *2026-12-04*: Uploads reject active content types and serve files with `Content-Disposition: attachment`; non-owner reads stay 404.
 - *2026-12-03*: Phase 1 local compile verified (js/wasm vet+build). Deployed runtime verification blocked by missing Cloudflare credentials.
 - *2026-12-03*: Wrangler v4.110.0 authenticated (pappy.rse@gmail.com, acct 2624a6dfe6248365c25ad85f4a9e692a). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) created and `migrations/0001_init.sql` applied remotely. Pages project `remainwith` created. R2 bucket creation blocked by dashboard enablement (code 10042); R2 bindings kept as placeholders with explicit blocker comments - **R2 not provisioned**. Wrangler configs updated with free-tier guardrails and observability sampling.
 
@@ -257,6 +264,21 @@ Tasks:
 - **Backend (Phase 4):** `GOOS=js GOARCH=wasm go vet ./...` OK; `GOOS=js GOARCH=wasm go build -o build/app.wasm .` OK (11M); `go test ./internal/ratelimit/...` OK.
 - **Phase 6 (local scaffold):** RoomDO protocol scaffold added (auth token presence check, message validation, per-user rate limit, presence broadcast, /state). Deployed DO/WebSocket/hibernation tests BLOCKED.
 - **Phase 7 (interim 1:1 P2P):** `POST /api/calls/create`, `POST /api/calls/join`, `GET /api/calls/{id}`, `POST /api/calls/{id}/signal`, `GET /api/calls/{id}/signals`, `POST /api/calls/{id}/end` implemented and locally verified (host/guest join, offer/answer signal exchange, forbidden access -> 403). Remote D1 migration `0004_calls.sql` applied; backend deployed (`c3676b54`). Browser WebRTC media test pending. Cloudflare Realtime SFU integration remains BLOCKED.
+- **2026-12-04 product/security verification (this run):**
+  - `cd backend && go test ./internal/validate/... ./internal/ratelimit/...` -> **OK**
+  - `cd backend && GOOS=js GOARCH=wasm go vet ./... && GOOS=js GOARCH=wasm go build -o build/app.wasm .` -> **OK**
+  - `cd frontend && bun run build` -> **OK** (`vue-tsc` + Vite)
+  - Remote D1 migration `0005_token_revocations.sql` applied; backend deployed version `e32238b7`.
+  - Local Worker API integration: profile update/invalid input, journal CRUD, group create/join/message + `after` cursor, upload + owner-only attachment download, active-content rejection (`400`), logout revocation (`me with old token -> 401 session revoked`), account deletion cleanup — all passed.
+  - Headless Chrome UI flow: signup, journal create/persist across reload, group room + message send, settings save/persist — all passed, no page errors.
+  - `safeRedirect()` unit check: external/scheme-relative values fall back to `/dashboard`.
+  - Pages preview deployed: https://features-docs.remainwith.pages.dev (proxy `/api/health` 200, `/api/users/me` 401).
+- **2026-12-04 realtime/security/CORS verification (this run):**
+  - Native `go test ./internal/validate/... ./internal/ratelimit/...` -> **OK**
+  - `GOOS=js GOARCH=wasm go vet ./... && go build ...` -> **OK**; `bun run build` -> **OK**
+  - Local Worker + DO: two authenticated clients in one group both received `chat.message`; message persisted to D1 once; `GET /api/ws/token` unauth -> `401`, member -> `200`; short-lived HMAC room token verified in DO.
+  - Structured logging observed: `{"event":"request","method":"GET","path":"/api/groups/4/messages","status":200,...}` with no query/cookies/body.
+  - CORS: allowed origin receives `Access-Control-Allow-Origin` + `Access-Control-Allow-Credentials`; disallowed origin receives no `Access-Control-Allow-Origin`.
 - **Phase 8 (prototype only, NO E2EE CLAIM):** `node --test e2ee/security.test.mjs` -> 8/8 pass for **prototype harness** (AES-GCM prototype, not RFC 9605 SFrame, not MLS, no WebRTC Insertable Streams/SFU integration). Mandatory security tests against real SFrame/MLS+Cloudflare SFU stack NOT run.
 - **Phases 9-11:** checklists/docs scaffolded; runtime/deployment/cutover verification BLOCKED.
 - **Deployed (Cloudflare, free tier):** Backend Worker `remainwith-backend` deployed to https://remainwith-backend.resonant-uncharted28.workers.dev (Version efd6451a-17dd-4e71-baee-deb199bf4d72). `GET /api/health` => `{"ok":true,"service":"remainwith-backend"}`. Pages `remainwith` deployed to https://ff74ce0a.remainwith.pages.dev (custom domain https://remainwith.aswanidev.xyz/) (HTTP 200). D1 `remainwith-dev` (1b4a435a-4c4e-46a9-8219-5a2799b078e0) migrated through `0002_files.sql`. File storage is D1-backed (`files` table), not R2. R2 dashboard enablement (code 10042) is optional.

@@ -14,6 +14,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/remainwith/backend/internal/db"
 	"github.com/remainwith/backend/internal/middleware"
+	"github.com/remainwith/backend/internal/validate"
 )
 
 const maxUploadBytes = 2 << 20 // 2 MiB; D1 row/DB limits apply on free tier
@@ -85,11 +86,13 @@ func UploadFile(w http.ResponseWriter, r *http.Request) {
 			ct = "image/jpeg"
 		case ".webp":
 			ct = "image/webp"
-		case ".svg":
-			ct = "image/svg+xml"
 		case ".pdf":
 			ct = "application/pdf"
 		}
+	}
+	if !validate.IsSafeContentType(ct) {
+		Error(w, 400, "unsupported file type")
+		return
 	}
 
 	randPart, err := randomKey(16)
@@ -117,7 +120,7 @@ func UploadFile(w http.ResponseWriter, r *http.Request) {
 		key, ct, len(body), body, claims.UserID, now, now,
 	)
 	if err != nil {
-		Error(w, 500, "store failed: "+err.Error())
+		Error(w, 500, "store failed")
 		return
 	}
 
@@ -206,8 +209,10 @@ func ServeFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", sanitizeContentType(ct))
+	w.Header().Set("Content-Disposition", "attachment; filename=\""+validate.AttachmentName(key)+"\"")
 	w.Header().Set("Cache-Control", "private, max-age=0")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(body)
 }

@@ -5,6 +5,16 @@ export interface User {
   id: number
   name: string
   email: string
+  email_notifications?: boolean
+  privacy_visibility?: string
+  created_at?: string
+  updated_at?: string
+}
+
+export type ProfilePatch = {
+  name?: string
+  email_notifications?: boolean
+  privacy_visibility?: 'public' | 'private' | 'contacts'
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -24,6 +34,15 @@ export const useAuthStore = defineStore('auth', {
         this.user = null
       } finally {
         this.initialized = true
+      }
+    },
+    async refresh() {
+      try {
+        const res = await api.get<{ user: User }>('/api/auth/me')
+        this.user = res.user
+        this.initialized = true
+      } catch {
+        this.user = null
       }
     },
     async login(email: string, password: string) {
@@ -54,8 +73,27 @@ export const useAuthStore = defineStore('auth', {
         this.loading = false
       }
     },
+    async updateProfile(patch: ProfilePatch) {
+      this.loading = true
+      this.error = ''
+      try {
+        const res = await api.put<{ user: User }>('/api/users/me', patch)
+        this.user = res.user
+        return res.user
+      } catch (e: any) {
+        this.error = e?.message ?? 'Could not save preferences'
+        throw e
+      } finally {
+        this.loading = false
+      }
+    },
     async logout() {
       await api.post('/api/auth/logout')
+      this.user = null
+      this.initialized = true
+    },
+    async deleteAccount() {
+      await api.del('/api/users/me')
       this.user = null
       this.initialized = true
     },

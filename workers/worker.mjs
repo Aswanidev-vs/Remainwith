@@ -63,8 +63,9 @@ export class RoomDO {
       const token = url.searchParams.get("token") || "";
       const userId = url.searchParams.get("userId") || "anon";
       const roomId = url.searchParams.get("roomId") || "default";
-      // Minimal auth scaffold: require non-empty token; real JWT verification in Go/Worker layer.
-      if (!token) return new Response("unauthorized", { status: 401 });
+      if (!this.env.POC_TOKEN || token !== this.env.POC_TOKEN) {
+        return new Response("unauthorized", { status: 401 });
+      }
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
       this.state.acceptWebSocket(server);
