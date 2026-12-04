@@ -97,7 +97,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		Error(w, http.StatusInternalServerError, "token issue failed")
 		return
 	}
-	setAuthCookie(w, token, secureRequest(r))
+	setAuthCookie(w, token)
 	JSON(w, http.StatusOK, map[string]any{"user": u})
 }
 
@@ -155,7 +155,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-func setAuthCookie(w http.ResponseWriter, token string, secure bool) {
+func setAuthCookie(w http.ResponseWriter, token string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "auth_token",
 		Value:    token,
@@ -163,6 +163,6 @@ func setAuthCookie(w http.ResponseWriter, token string, secure bool) {
 		MaxAge:   24 * 60 * 60,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
-		Secure:   secure,
+		Secure:   true,
 	})
 }
