@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -38,11 +39,11 @@ func TokenFromRequest(r *http.Request) string {
 
 func isRevoked(ctx context.Context, jti string) bool {
 	if jti == "" {
-		return false
+		return true
 	}
 	d, err := db.OpenD1()
 	if err != nil {
-		return false
+		return true
 	}
 	defer d.Close()
 	var one int
@@ -50,7 +51,13 @@ func isRevoked(ctx context.Context, jti string) bool {
 		`SELECT 1 FROM token_revocations WHERE jti = ? AND expires_at > ?`,
 		jti, modelsNow(),
 	).Scan(&one)
-	return err == nil
+	if err == sql.ErrNoRows {
+		return false
+	}
+	if err != nil {
+		return true
+	}
+	return true
 }
 
 func modelsNow() string { return time.Now().UTC().Format(time.RFC3339Nano) }

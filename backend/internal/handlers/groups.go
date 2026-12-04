@@ -30,8 +30,10 @@ type messageReq struct {
 }
 
 func randCode(n int) string {
-	b := make([]byte, n)
-	_, _ = rand.Read(b)
+	b := make([]byte, (n+1)/2)
+	if _, err := rand.Read(b); err != nil {
+		return strings.Repeat("0", n)
+	}
 	return hex.EncodeToString(b)[:n]
 }
 
@@ -48,7 +50,7 @@ func CreateGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer d.Close()
-	code := randCode(8)
+	code := strings.ToUpper(randCode(8))
 	res, err := d.ExecContext(r.Context(),
 		`INSERT INTO groups (name, description, is_public, join_code, owner_id) VALUES (?, ?, ?, ?, ?)`,
 		req.Name, req.Description, boolToInt(req.IsPublic), code, claims.UserID,
@@ -95,7 +97,12 @@ func MyGroups(w http.ResponseWriter, r *http.Request) {
 func JoinByCode(w http.ResponseWriter, r *http.Request) {
 	claims, _ := middleware.UserFromContext(r.Context())
 	var req joinCodeReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Code == "" {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		Error(w, 400, "code required")
+		return
+	}
+	code := strings.ToUpper(strings.TrimSpace(req.Code))
+	if code == "" {
 		Error(w, 400, "code required")
 		return
 	}
@@ -106,7 +113,7 @@ func JoinByCode(w http.ResponseWriter, r *http.Request) {
 	}
 	defer d.Close()
 	var gid int64
-	err = d.QueryRowContext(r.Context(), `SELECT id FROM groups WHERE join_code = ?`, req.Code).Scan(&gid)
+	err = d.QueryRowContext(r.Context(), `SELECT id FROM groups WHERE join_code = ? COLLATE NOCASE`, code).Scan(&gid)
 	if err != nil {
 		Error(w, 404, "group not found")
 		return

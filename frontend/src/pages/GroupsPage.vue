@@ -64,7 +64,7 @@ async function create() {
 async function join() {
   error.value = ''
   try {
-    await api.post('/api/groups/join', { code: code.value })
+    await api.post('/api/groups/join', { code: code.value.trim().toUpperCase() })
     code.value = ''
     await load()
   } catch (e: any) {

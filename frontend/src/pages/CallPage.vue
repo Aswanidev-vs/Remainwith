@@ -345,7 +345,27 @@ async function joinRoom() {
 }
 
 async function leaveCall() {
-  await cleanup(true)
+  const roomID = call.value?.id
+  if (roomID) {
+    try {
+      await api.post(`/api/calls/${roomID}/leave`, {})
+    } catch {
+      // Local cleanup still matters; the other side will see call state.
+    }
+  }
+  await cleanup(false)
+}
+
+async function endCall() {
+  const roomID = call.value?.id
+  if (roomID) {
+    try {
+      await api.post(`/api/calls/${roomID}/end`, {})
+    } catch {
+      // Local cleanup still matters.
+    }
+  }
+  await cleanup(false)
 }
 
 function toggleMic() {
@@ -384,7 +404,7 @@ onMounted(() => {
   if (joinCode.value && !call.value) void joinRoom()
 })
 
-onBeforeUnmount(() => { void cleanup(true) })
+onBeforeUnmount(() => { void cleanup(false) })
 </script>
 
 <template>
@@ -470,7 +490,8 @@ onBeforeUnmount(() => { void cleanup(true) })
             <button class="btn btn-secondary btn-sm" type="button" @click="toggleCam">
               {{ camOn ? 'Stop video' : 'Start video' }}
             </button>
-            <button class="btn btn-primary btn-sm" type="button" @click="leaveCall">Leave call</button>
+            <button class="btn btn-secondary btn-sm" type="button" @click="leaveCall">Leave call</button>
+            <button class="btn btn-primary btn-sm" type="button" @click="endCall">End call</button>
           </div>
         </section>
 

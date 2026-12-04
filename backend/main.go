@@ -94,6 +94,7 @@ func main() {
 		r.Get("/{id}", handlers.GetCall)
 		r.Post("/{id}/signal", handlers.PostCallSignal)
 		r.Get("/{id}/signals", handlers.ListCallSignals)
+		r.Post("/{id}/leave", handlers.LeaveCall)
 		r.Post("/{id}/end", handlers.EndCall)
 	})
 
