@@ -78,6 +78,21 @@ func callInfoFor(room callRoomRow, userID int64) (callRoomInfo, bool) {
 	return info, true
 }
 
+func normalizeCallCode(code string) string {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	out := make([]byte, 0, len(code))
+	for i := 0; i < len(code); i++ {
+		c := code[i]
+		if (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') {
+			out = append(out, c)
+		}
+	}
+	if len(out) > 8 {
+		out = out[:8]
+	}
+	return string(out)
+}
+
 func validSignalKind(kind string) bool {
 	return kind == "offer" || kind == "answer" || kind == "ice"
 }
@@ -118,7 +133,7 @@ func JoinCall(w http.ResponseWriter, r *http.Request) {
 		Error(w, 400, "code required")
 		return
 	}
-	code := strings.ToUpper(strings.TrimSpace(req.Code))
+	code := normalizeCallCode(req.Code)
 
 	d, err := db.OpenD1()
 	if err != nil {
@@ -155,6 +170,8 @@ func JoinCall(w http.ResponseWriter, r *http.Request) {
 		Error(w, 409, "room is full")
 		return
 	}
+
+	_, _ = d.ExecContext(r.Context(), `DELETE FROM call_signals WHERE room_id = ?`, room.ID)
 
 	res, err := d.ExecContext(r.Context(), `
 		UPDATE call_rooms
