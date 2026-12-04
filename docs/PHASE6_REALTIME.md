@@ -6,6 +6,7 @@
 - Phase 1 PoC websocket echo endpoint using `github.com/syumai/workers-go/exp/cloudflare/websocket` (`workers/main.go`).
 - Durable Object counter PoC with JS DO class (`workers/worker.mjs`) and Go namespace fetch.
 - Backend scaffold has `/api/ws` placeholder (`backend/main.go`).
+- **Deployed fallback:** authenticated group messaging over D1 polling (`GET /api/groups/{id}/messages?after=ID`, `POST /api/groups/{id}/messages`) wired into `frontend/src/pages/GroupsPage.vue`. This provides working group chat without waiting for DO/WebSocket runtime confirmation.
 
 ## Target design
 - **Transport:** WebSocket upgrade in Worker; room coordination/state in Durable Objects.

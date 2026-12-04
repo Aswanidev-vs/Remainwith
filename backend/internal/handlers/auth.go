@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/remainwith/backend/internal/auth"
 	"github.com/remainwith/backend/internal/db"
@@ -54,16 +55,16 @@ func Signup(w http.ResponseWriter, r *http.Request) {
 			Error(w, http.StatusConflict, "email already registered")
 			return
 		}
-		Error(w, http.StatusInternalServerError, "could not create user: "+msg)
+		Error(w, http.StatusInternalServerError, "could not create user")
 		return
 	}
 	id, _ := res.LastInsertId()
 	token, err := auth.IssueToken(id, req.Email, req.Name)
 	if err != nil {
-		Error(w, http.StatusInternalServerError, "token issue failed: "+err.Error())
+		Error(w, http.StatusInternalServerError, "token issue failed")
 		return
 	}
-	setAuthCookie(w, token, false)
+	setAuthCookie(w, token, secureRequest(r))
 	JSON(w, http.StatusCreated, map[string]any{
 		"user": models.User{ID: id, Name: req.Name, Email: req.Email},
 	})
@@ -93,10 +94,10 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 	token, err := auth.IssueToken(u.ID, u.Email, u.Name)
 	if err != nil {
-		Error(w, http.StatusInternalServerError, "token issue failed: "+err.Error())
+		Error(w, http.StatusInternalServerError, "token issue failed")
 		return
 	}
-	setAuthCookie(w, token, false)
+	setAuthCookie(w, token, secureRequest(r))
 	JSON(w, http.StatusOK, map[string]any{"user": u})
 }
 
@@ -124,7 +125,24 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	JSON(w, http.StatusOK, map[string]any{"user": u})
 }
 
+func secureRequest(r *http.Request) bool {
+	return r.URL.Scheme == "https" || r.Header.Get("X-Forwarded-Proto") == "https"
+}
+
 func Logout(w http.ResponseWriter, r *http.Request) {
+	token := middleware.TokenFromRequest(r)
+	if token != "" {
+		if claims, err := auth.ParseToken(token); err == nil && claims.JTI != "" {
+			if d, err := db.OpenD1(); err == nil {
+				now := time.Now().UTC().Format(time.RFC3339Nano)
+				_, _ = d.ExecContext(r.Context(),
+					`INSERT OR IGNORE INTO token_revocations (jti, user_id, expires_at) VALUES (?, ?, ?)`,
+					claims.JTI, claims.UserID, claims.ExpiresAt.Time.UTC().Format(time.RFC3339Nano))
+				_, _ = d.ExecContext(r.Context(), `DELETE FROM token_revocations WHERE expires_at <= ?`, now)
+				_ = d.Close()
+			}
+		}
+	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     "auth_token",
 		Value:    "",
@@ -132,7 +150,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
-		Secure:   true, // set true in production behind HTTPS
+		Secure:   secureRequest(r),
 	})
 	JSON(w, http.StatusOK, map[string]any{"ok": true})
 }

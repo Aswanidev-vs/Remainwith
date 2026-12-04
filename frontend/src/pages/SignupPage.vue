@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../layouts/AppShell.vue'
 import { useAuthStore } from '../stores/auth'
+import { safeRedirect } from '../utils/redirect'
 
 const name = ref('')
 const email = ref('')
@@ -14,8 +15,7 @@ const route = useRoute()
 
 async function submit() {
   await auth.signup(name.value, email.value, password.value)
-  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
-  router.push(redirect)
+  router.push(safeRedirect(route.query.redirect))
 }
 </script>
 

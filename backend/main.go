@@ -56,6 +56,13 @@ func main() {
 		r.With(appmw.RequireAuth).Get("/me", handlers.Me)
 	})
 
+	r.Route("/api/users", func(r chi.Router) {
+		r.Use(appmw.RequireAuth)
+		r.Get("/me", handlers.GetProfile)
+		r.Put("/me", handlers.UpdateProfile)
+		r.Delete("/me", handlers.DeleteAccount)
+	})
+
 	r.Route("/api/journals", func(r chi.Router) {
 		r.Use(appmw.RequireAuth)
 		r.Get("/", handlers.ListJournals)
